@@ -8,7 +8,8 @@ description: Run the read-only gate on Lean 4 work before it is committed or pus
 A checkpoint here is a check, not a save point. It changes nothing in the repository. Committing and pushing are the
 user's decision, taken after the audit in `<notqed>/SKILL.md`.
 
-`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
+(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
 as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
 
 ## Steps

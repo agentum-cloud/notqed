@@ -5,7 +5,8 @@ description: Find out whether a Lean 4 proof was really proved, and where an une
 
 # Was it proved, and what does it rest on?
 
-`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
+(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
 as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
 
 A green `lake build` does not mean a theorem was proved. Lean admits a declaration that failed to elaborate by

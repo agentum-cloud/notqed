@@ -5,7 +5,8 @@ description: Fill the sorries of a Lean 4 theorem one step at a time without eve
 
 # Prove: fill the sorries, never touch the header
 
-`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
+(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
 as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
 
 ## The one rule

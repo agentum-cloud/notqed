@@ -1,0 +1,11 @@
+{
+  "name": "notqed",
+  "owner": { "name": "Agentum Cloud, LLC", "url": "https://github.com/agentum-cloud" },
+  "plugins": [
+    {
+      "name": "notqed",
+      "source": "./",
+      "description": "Audit AI-written Lean 4 proofs: valid, on the three classical axioms only, and saying what their names claim."
+    }
+  ]
+}

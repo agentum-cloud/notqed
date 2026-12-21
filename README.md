@@ -78,6 +78,15 @@ Both versions were compiled with Lean 4.35.0 and core only, as two modules `Exam
 
 ## Quickstart: Claude Code
 
+As a plugin (NotQED and its six helper skills), in a Claude Code session:
+
+```text
+/plugin marketplace add agentum-cloud/notqed
+/plugin install notqed@notqed
+```
+
+To pin a release, add the marketplace as `agentum-cloud/notqed#v0.1.0`. Or, without the plugin system, clone it as a skill:
+
 ```sh
 git clone https://github.com/agentum-cloud/notqed ~/.claude/skills/notqed
 # optional: the six helper skills (formalize, prove, checkpoint, ...), linked next to it
@@ -212,6 +221,7 @@ repository, so they are held out from tuning only.
 | Path | What it is |
 |---|---|
 | [`SKILL.md`](SKILL.md) | the entry point an assistant reads: when to run, the checks, the review, the limits |
+| [`.claude-plugin/`](.claude-plugin/) | the Claude Code plugin and its marketplace (`/plugin install notqed@notqed`) |
 | [`scripts/check-axioms`](scripts/check-axioms) | fails if a theorem under the root rests on an axiom other than the three |
 | [`scripts/check-kernel`](scripts/check-kernel) | replays changed modules with `leanchecker`; fails when it would check nothing. Tested by `scripts/test-check-kernel.sh` |
 | [`references/audit-protocol.md`](references/audit-protocol.md) | how to brief a reviewer, what a finding looks like, how to settle a disagreement |

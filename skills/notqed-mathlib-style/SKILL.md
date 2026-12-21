@@ -5,7 +5,8 @@ description: Reference for Mathlib naming and style conventions, and the PR titl
 
 # Mathlib conventions (reference)
 
-`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
+(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
 as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
 
 Official sources, which win over this page:

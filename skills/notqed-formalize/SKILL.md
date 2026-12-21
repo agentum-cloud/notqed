@@ -5,7 +5,8 @@ description: Turn a rule stated in one plain sentence into a Lean 4 model and th
 
 # Formalize: from a sentence to a Lean statement
 
-`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
+(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
 as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
 
 This step owns the theorem header. The proof step never edits it. A statement that is too weak is the most common

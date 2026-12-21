@@ -5,7 +5,8 @@ description: Get a working Lean 4 and Mathlib project on a machine that has none
 
 # Lean setup for a newcomer
 
-`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
+(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
 as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
 
 NotQED needs a Lean 4 toolchain that includes `leanchecker`, plus Lake, `git` and `bash`. Nothing here is installed
