@@ -40,3 +40,8 @@ A change to a script comes with a test that fails without it, as `scripts/test-c
 
 Contributions are accepted under the Apache License 2.0, the license of this repository (inbound = outbound). There is
 no contributor license agreement.
+
+## Code of Conduct
+
+This project follows the [Contributor Covenant 2.1](CODE_OF_CONDUCT.md). Report unacceptable behavior to
+charlie@agentum.cloud.

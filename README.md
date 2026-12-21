@@ -289,7 +289,7 @@ The most useful contributions show NotQED wrong or incomplete:
 
 A change to a script comes with a test that fails without it, as `scripts/test-check-kernel.sh` and `ledger/test.sh` do.
 How to run the checks and the rules for `plugin/` are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Report a security issue
-privately, as [`SECURITY.md`](SECURITY.md) says.
+privately, as [`SECURITY.md`](SECURITY.md) says. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Changelog
 

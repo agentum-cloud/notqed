@@ -8,7 +8,7 @@ Changelog](https://keepachangelog.com/en/1.1.0/), and the version is the plugin'
 
 ### Added
 
-- `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, issue and pull request templates, and a `.gitignore`.
+- `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), issue and pull request templates, and a `.gitignore`.
 
 ## [0.2.0] - 2026-12-21
 
