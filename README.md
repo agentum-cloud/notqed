@@ -85,7 +85,7 @@ As a plugin (NotQED and its six helper skills, all text), in a Claude Code sessi
 /plugin install notqed@notqed
 ```
 
-To pin a release, add the marketplace as `agentum-cloud/notqed#v0.1.0`. The plugin is the [`plugin/`](plugin/) folder
+To pin a release, add the marketplace as `agentum-cloud/notqed#v0.2.0`. The plugin is the [`plugin/`](plugin/) folder
 and holds text only. The two scripts, `check-axioms` and `check-kernel`, are not in it: the skills use them from a
 clone of this repository, ask you for its path, and never fetch it themselves. The review and its five questions work
 without them.
