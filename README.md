@@ -288,6 +288,12 @@ The most useful contributions show NotQED wrong or incomplete:
   must pass.
 
 A change to a script comes with a test that fails without it, as `scripts/test-check-kernel.sh` and `ledger/test.sh` do.
+How to run the checks and the rules for `plugin/` are in [`CONTRIBUTING.md`](CONTRIBUTING.md). Report a security issue
+privately, as [`SECURITY.md`](SECURITY.md) says.
+
+## Changelog
+
+What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 
