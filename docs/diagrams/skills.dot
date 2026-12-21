@@ -1,0 +1,50 @@
+// NotQED: where the six sub-skills hand off. The audit is never run by the author.
+digraph "Where the NotQED skills hand off" {
+  graph [rankdir=TB, bgcolor="transparent", fontname="Helvetica", fontsize=13, fontcolor="C_MUTED",
+         nodesep=0.4, ranksep=0.3, pad=0.15, newrank=true]
+  node  [shape=plain, fontname="Helvetica", fontsize=12, fontcolor="C_FG"]
+  edge  [color="C_MUTED", fontcolor="C_MUTED", fontname="Helvetica", fontsize=11, arrowsize=0.7, penwidth=1.2]
+
+  sentence [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" color="C_BORDER" bgcolor="C_SUBTLE">
+    <tr><td><b>a rule in one sentence</b></td></tr><tr><td><font color="C_MUTED">from the user</font></td></tr></table>>]
+
+  subgraph cluster_writer {
+    label="The writer: the assistant that proves"; labeljust=l; style="rounded,dashed"; color="C_BORDER"; margin=10;
+    setup [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" style="rounded" color="C_BORDER" bgcolor="C_BG">
+      <tr><td align="left"><font color="C_MUTED">0</font> <font face="Menlo,Consolas,monospace">lean-setup</font></td></tr>
+      <tr><td align="left"><font color="C_MUTED">a Lean + Mathlib project;<br align="left"/>asks before installing<br align="left"/></font></td></tr></table>>]
+    formalize [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" style="rounded" color="C_BORDER" bgcolor="C_BG">
+      <tr><td align="left"><font color="C_MUTED">1</font> <font face="Menlo,Consolas,monospace">formalize</font></td></tr>
+      <tr><td align="left"><font color="C_MUTED">model and statements,<br align="left"/>the sentence verbatim above<br align="left"/></font></td></tr></table>>]
+    prove [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" style="rounded" color="C_BORDER" bgcolor="C_BG">
+      <tr><td align="left"><font color="C_MUTED">2</font> <font face="Menlo,Consolas,monospace">prove</font></td></tr>
+      <tr><td align="left"><font color="C_MUTED">fills the sorries;<br align="left"/>never edits a statement<br align="left"/></font></td></tr></table>>]
+    checkpoint [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" style="rounded" color="C_BORDER" bgcolor="C_BG">
+      <tr><td align="left"><font color="C_MUTED">3</font> <font face="Menlo,Consolas,monospace">checkpoint</font></td></tr>
+      <tr><td align="left"><font color="C_MUTED">build, axioms, kernel;<br align="left"/>never commits<br align="left"/></font></td></tr></table>>]
+    provenance [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" style="rounded,dashed" color="C_BORDER">
+      <tr><td align="left"><font face="Menlo,Consolas,monospace">sorry-provenance</font></td></tr>
+      <tr><td align="left"><font color="C_MUTED">where does this<br align="left"/>axiom come from?<br align="left"/></font></td></tr></table>>]
+    style_ [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" style="rounded,dashed" color="C_BORDER">
+      <tr><td align="left"><font face="Menlo,Consolas,monospace">mathlib-style</font></td></tr>
+      <tr><td align="left"><font color="C_MUTED">conventions, reference;<br align="left"/>never overrides meaning<br align="left"/></font></td></tr></table>>]
+  }
+
+  audit [label=<<table border="2" cellborder="0" cellspacing="0" cellpadding="5" style="rounded" color="C_ACCENT" bgcolor="C_ACCENT_BG">
+    <tr><td align="left"><font color="C_ACCENT">A fresh reader, never the author</font></td></tr>
+    <tr><td align="left"><font color="C_MUTED">4</font> <font face="Menlo,Consolas,monospace">notqed</font> review</td></tr>
+    <tr><td align="left"><font color="C_MUTED">the five questions;<br align="left"/>verdict and findings<br align="left"/></font></td></tr></table>>]
+
+  merge [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" color="C_OK" bgcolor="C_OK_BG">
+    <tr><td><b>MERGE</b></td></tr></table>>]
+
+  sentence -> setup -> formalize -> prove -> checkpoint -> audit -> merge
+  checkpoint:e -> prove:e [style=dashed, color="C_BAD", fontcolor="C_BAD", xlabel="a check fails", constraint=false]
+  audit:e -> formalize:e [style=dashed, color="C_BAD", constraint=false]
+  label=<<font color="C_BAD">- - -  DO NOT MERGE: a too-weak statement goes back<br/>to formalize, never weakened in prove</font>>; labelloc=b; labeljust=c;
+  style_ -> formalize [style=dotted, arrowhead=none]
+  style_ -> prove [style=dotted, arrowhead=none]
+  provenance -> checkpoint [style=dotted, arrowhead=none]
+  { rank=same; style_; formalize }
+  { rank=same; provenance; checkpoint }
+}

@@ -1,0 +1,56 @@
+// NotQED: how an AI-written Lean proof is audited. render.sh fills the C_* colour tokens.
+digraph "How NotQED audits an AI-written Lean proof" {
+  graph [rankdir=TB, bgcolor="transparent", fontname="Helvetica", fontsize=13, fontcolor="C_MUTED",
+         nodesep=0.3, ranksep=0.35, pad=0.15, newrank=true]
+  node  [shape=plain, fontname="Helvetica", fontsize=13, fontcolor="C_FG"]
+  edge  [color="C_MUTED", fontcolor="C_MUTED", fontname="Helvetica", fontsize=12, arrowsize=0.7, penwidth=1.2]
+
+  proof [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" color="C_BORDER" bgcolor="C_SUBTLE">
+    <tr><td><b>AI-written Lean proof</b></td></tr></table>>]
+
+  subgraph cluster_mech {
+    label="Mechanical checks: is the proof valid?"; labeljust=r;
+    style="rounded,dashed"; color="C_BORDER"; margin=10;
+    build [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" style="rounded" color="C_BORDER" bgcolor="C_BG">
+      <tr><td align="left"><font face="Menlo,Consolas,monospace">lake build</font></td></tr>
+      <tr><td align="left"><font color="C_OK">✓ a step that does not check</font></td></tr>
+      <tr><td align="left"><font color="C_BAD">✗ sorry (only a warning)</font></td></tr>
+      <tr><td align="left"><font color="C_BAD">✗ meaning</font></td></tr></table>>]
+    axioms [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" style="rounded" color="C_BORDER" bgcolor="C_BG">
+      <tr><td align="left"><font face="Menlo,Consolas,monospace">check-axioms</font></td></tr>
+      <tr><td align="left"><font color="C_OK">✓ sorry, axiom, native_decide</font></td></tr>
+      <tr><td align="left"><font color="C_BAD">✗ meaning</font></td></tr></table>>]
+    kernel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" style="rounded" color="C_BORDER" bgcolor="C_BG">
+      <tr><td align="left"><font face="Menlo,Consolas,monospace">check-kernel</font></td></tr>
+      <tr><td align="left"><font color="C_OK">✓ a tampered environment</font></td></tr>
+      <tr><td align="left"><font color="C_BAD">✗ meaning</font></td></tr></table>>]
+    { rank=same; build; axioms; kernel }
+  }
+
+  review [label=<<table border="2" cellborder="0" cellspacing="0" cellpadding="4" style="rounded" color="C_ACCENT" bgcolor="C_ACCENT_BG">
+    <tr><td align="left"><font color="C_ACCENT">Review: does it say what its name claims?</font></td></tr>
+    <tr><td align="left"><b>a fresh reader, five questions</b></td></tr>
+    <tr><td align="left">vacuity · tautology · control</td></tr>
+    <tr><td align="left">name vs statement · world</td></tr>
+    <tr><td align="left"><font color="C_OK">✓ true, and says less than its name</font></td></tr>
+    <tr><td align="left"><font color="C_BAD">✗ what this reader misses</font></td></tr></table>>]
+
+  verdict [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" style="rounded" color="C_BORDER" bgcolor="C_BG">
+    <tr><td><b>Verdict</b></td></tr>
+    <tr><td>MERGE or DO NOT MERGE</td></tr>
+    <tr><td><font color="C_MUTED">a counterexample per finding</font></td></tr>
+    <tr><td><font color="C_MUTED">kept in </font><font face="Menlo,Consolas,monospace" color="C_MUTED">ledger/</font></td></tr></table>>]
+
+  { rank=same; review; verdict }
+  proof -> build
+  build -> axioms -> kernel
+  kernel -> review
+  verdict -> review [dir=back]
+  // The DO NOT MERGE loop runs up the left side, through an invisible waypoint beside the checks.
+  loop [shape=point, width=0, height=0, label=""]
+  { rank=same; loop; build }
+  loop -> build [style=invis]
+  verdict:w -> loop [style=dashed, color="C_BAD", arrowhead=none]
+  loop -> proof:w [style=dashed, color="C_BAD"]
+  label=<<font color="C_BAD">- - -  DO NOT MERGE: strengthen the model or rename the theorem, then run every step again</font>>; labelloc=b; labeljust=c;
+}
