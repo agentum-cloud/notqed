@@ -19,6 +19,7 @@ digraph "How NotQED audits an AI-written Lean proof" {
     axioms [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" style="rounded" color="C_BORDER" bgcolor="C_BG">
       <tr><td align="left"><font face="Menlo,Consolas,monospace">check-axioms</font></td></tr>
       <tr><td align="left"><font color="C_OK">✓ sorry, axiom, native_decide</font></td></tr>
+      <tr><td align="left"><font color="C_OK">   in a theorem</font></td></tr>
       <tr><td align="left"><font color="C_BAD">✗ meaning</font></td></tr></table>>]
     kernel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" style="rounded" color="C_BORDER" bgcolor="C_BG">
       <tr><td align="left"><font face="Menlo,Consolas,monospace">check-kernel</font></td></tr>

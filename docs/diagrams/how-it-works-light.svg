@@ -40,11 +40,12 @@
 <!-- axioms -->
 <g id="node3" class="node">
 <title>axioms</title>
-<path fill="#ffffff" stroke="none" d="M246.31,-197C246.31,-197 407.81,-197 407.81,-197 413.81,-197 419.81,-203 419.81,-209 419.81,-209 419.81,-259.75 419.81,-259.75 419.81,-265.75 413.81,-271.75 407.81,-271.75 407.81,-271.75 246.31,-271.75 246.31,-271.75 240.31,-271.75 234.31,-265.75 234.31,-259.75 234.31,-259.75 234.31,-209 234.31,-209 234.31,-203 240.31,-197 246.31,-197"/>
-<text xml:space="preserve" text-anchor="start" x="239.31" y="-254" font-family="Menlo,Consolas,monospace" font-size="13.00" fill="#1f2328">check&#45;axioms</text>
-<text xml:space="preserve" text-anchor="start" x="239.31" y="-229.5" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#1a7f37">✓ sorry, axiom, native_decide</text>
-<text xml:space="preserve" text-anchor="start" x="239.31" y="-205.75" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#cf222e">✗ meaning</text>
-<path fill="none" stroke="#d1d9e0" d="M246.31,-197C246.31,-197 407.81,-197 407.81,-197 413.81,-197 419.81,-203 419.81,-209 419.81,-209 419.81,-259.75 419.81,-259.75 419.81,-265.75 413.81,-271.75 407.81,-271.75 407.81,-271.75 246.31,-271.75 246.31,-271.75 240.31,-271.75 234.31,-265.75 234.31,-259.75 234.31,-259.75 234.31,-209 234.31,-209 234.31,-203 240.31,-197 246.31,-197"/>
+<path fill="#ffffff" stroke="none" d="M246.31,-186.25C246.31,-186.25 407.81,-186.25 407.81,-186.25 413.81,-186.25 419.81,-192.25 419.81,-198.25 419.81,-198.25 419.81,-270.5 419.81,-270.5 419.81,-276.5 413.81,-282.5 407.81,-282.5 407.81,-282.5 246.31,-282.5 246.31,-282.5 240.31,-282.5 234.31,-276.5 234.31,-270.5 234.31,-270.5 234.31,-198.25 234.31,-198.25 234.31,-192.25 240.31,-186.25 246.31,-186.25"/>
+<text xml:space="preserve" text-anchor="start" x="239.31" y="-264.75" font-family="Menlo,Consolas,monospace" font-size="13.00" fill="#1f2328">check&#45;axioms</text>
+<text xml:space="preserve" text-anchor="start" x="239.31" y="-240.25" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#1a7f37">✓ sorry, axiom, native_decide</text>
+<text xml:space="preserve" text-anchor="start" x="239.31" y="-218.75" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#1a7f37"> &#160;&#160;in a theorem</text>
+<text xml:space="preserve" text-anchor="start" x="239.31" y="-195" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#cf222e">✗ meaning</text>
+<path fill="none" stroke="#d1d9e0" d="M246.31,-186.25C246.31,-186.25 407.81,-186.25 407.81,-186.25 413.81,-186.25 419.81,-192.25 419.81,-198.25 419.81,-198.25 419.81,-270.5 419.81,-270.5 419.81,-276.5 413.81,-282.5 407.81,-282.5 407.81,-282.5 246.31,-282.5 246.31,-282.5 240.31,-282.5 234.31,-276.5 234.31,-270.5 234.31,-270.5 234.31,-198.25 234.31,-198.25 234.31,-192.25 240.31,-186.25 246.31,-186.25"/>
 </g>
 <!-- build&#45;&gt;axioms -->
 <g id="edge2" class="edge">

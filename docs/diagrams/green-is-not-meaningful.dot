@@ -7,9 +7,11 @@ digraph "A green build is not a meaningful theorem" {
 
   subgraph cluster_build {
     label="lake build is green"; style="rounded,filled"; fillcolor="C_SUBTLE"; color="C_BORDER"; margin=12;
-    b_note [label=<<font color="C_BAD">✗ sorry, axiom, native_decide still build green</font><font color="C_MUTED">   → check-axioms</font>>]
+    b_note [label=<<table border="0" cellborder="0" cellspacing="0" cellpadding="2">
+      <tr><td align="left"><font color="C_BAD">✗ sorry, axiom, native_decide still build green</font></td></tr>
+      <tr><td align="left"><font color="C_MUTED">→ check-axioms in theorems, a grep of the source elsewhere</font></td></tr></table>>]
     subgraph cluster_axioms {
-      label="rests on propext, Classical.choice, Quot.sound only"; style="rounded,filled"; fillcolor="C_BG"; color="C_BORDER"; margin=12;
+      label="its theorems rest on propext, Classical.choice, Quot.sound only"; style="rounded,filled"; fillcolor="C_BG"; color="C_BORDER"; margin=12;
       a_note [label=<<font color="C_BAD">✗ an environment changed by meta code</font><font color="C_MUTED">   → check-kernel</font>>]
       subgraph cluster_kernel {
         label="valid: the kernel replays it in a fresh process"; style="rounded,filled"; fillcolor="C_SUBTLE"; color="C_BORDER"; margin=12;
@@ -18,7 +20,7 @@ digraph "A green build is not a meaningful theorem" {
           <tr><td align="left">• no state satisfies the hypotheses (vacuous)</td></tr>
           <tr><td align="left">• the definition already contains the conclusion</td></tr>
           <tr><td align="left">• the model has no actor, no output, no clock</td></tr>
-          <tr><td align="left">• every safety law holds at fuel zero</td></tr>
+          <tr><td align="left">• every safety theorem holds at fuel zero</td></tr>
           <tr><td align="left">• the negative control also holds for the correct case</td></tr>
           <tr><td align="left">• proved over ℚ, implemented with integer division</td></tr>
           <tr><td align="left"><font color="C_MUTED">and more in references/defect-patterns.md</font></td></tr></table>>]
