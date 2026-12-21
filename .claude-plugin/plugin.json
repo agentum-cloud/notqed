@@ -2,10 +2,22 @@
   "name": "notqed",
   "version": "0.1.0",
   "description": "Audit AI-written Lean 4 proofs: valid, on the three classical axioms only, and saying what their names claim.",
-  "author": { "name": "Agentum Cloud, LLC" },
+  "icon": "./.claude-plugin/icon.png",
+  "author": {
+    "name": "Agentum Cloud, LLC"
+  },
   "homepage": "https://github.com/agentum-cloud/notqed",
   "repository": "https://github.com/agentum-cloud/notqed",
   "license": "Apache-2.0",
-  "keywords": ["lean4", "lean", "proof", "audit", "formal-verification", "mathlib"],
-  "skills": ["."]
+  "keywords": [
+    "lean4",
+    "lean",
+    "proof",
+    "audit",
+    "formal-verification",
+    "mathlib"
+  ],
+  "skills": [
+    "."
+  ]
 }
