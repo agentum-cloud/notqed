@@ -47,6 +47,12 @@ run 1 HEAD Lib;         grep -q 'Lib.Bad failed the replay' "$tmp/out" || fail "
 mkdir -p sub/Lib; echo x > sub/Lib/D.lean
 git add sub && git -c user.name=t -c user.email=t@example.invalid commit -qm sub
 echo y >> sub/Lib/D.lean
-cd sub; run 0 HEAD Lib; cd ..
+cd sub; run 0 HEAD Lib
 [ "$(replayed)" = "Lib.D " ] || fail "subdirectory project replayed: $(replayed)"
-echo "ok: check-kernel refuses a missing dir or one with no module, says when a diff changes nothing, replays the rest"
+# From there, a dir above the project or an absolute one is refused: --relative would list nothing for it.
+git add -A .. && git -c user.name=t -c user.email=t@example.invalid commit -qm all
+run 2 HEAD ../Lib;      grep -q 'not a path inside the project: ../Lib' "$tmp/out" || fail "../ dir not refused"
+up=$(cd .. && pwd)
+run 2 HEAD "$up/Lib";   grep -q "not a path inside the project: $up/Lib" "$tmp/out" || fail "absolute dir not refused"
+cd ..
+echo "ok: check-kernel refuses a dir outside the project, missing or with no module, says when a diff changes nothing, replays the rest"

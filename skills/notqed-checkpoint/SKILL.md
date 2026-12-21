@@ -24,8 +24,9 @@ From the Lake project root:
    under the root must rest on `propext`, `Classical.choice`, `Quot.sound` only. It names each offender and prints
    how many theorems it checked. Zero checked is a failure, not a pass.
 5. **Kernel replay of changed modules.** `<notqed>/scripts/check-kernel origin/main <SourceDir>`. It replays the
-   compiled environment in a fresh process (the same kernel, not a second one). It stops on an unknown ref or a
-   missing directory instead of skipping, and says so when no module changed.
+   compiled environment in a fresh process (the same kernel, not a second one). It stops on an unknown ref, a
+   missing directory, a directory with no module or a path outside the project instead of skipping, and says so when
+   no module changed.
 6. **Where an axiom comes from**, if step 4 fails: `../notqed-sorry-provenance/SKILL.md`.
 
 ## Report

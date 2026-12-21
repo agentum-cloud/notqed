@@ -5,13 +5,16 @@
 #   check-kernel origin/main MyLib   replays the modules under MyLib/ that differ from origin/main
 #   check-kernel all MyLib           replays every module under MyLib/ (slow: for a nightly run)
 # Run it after `lake build`: it replays the compiled .olean files, so a source edited since the build is not seen.
-# It fails, and never skips quietly: a <dir> that is not a directory or holds no module, an unknown base ref, a failed
-# listing, a listed path that is not a regular file, or a module that fails the replay all stop it with a non-zero
-# exit. A diff that changes no module passes, and says so.
+# It fails, and never skips quietly: a <dir> outside the project, not a directory or holding no module, an unknown base
+# ref, a failed listing, a listed path that is not a regular file, or a module that fails the replay all stop it with a
+# non-zero exit. A diff that changes no module passes, and says so.
 set -euo pipefail
 [ "$#" -ge 2 ] || { echo "usage: check-kernel <base-ref|all> <dir>..." >&2; exit 2; }
 base=$1; shift
 for d in "$@"; do
+  # Paths inside the project only: git diff --relative leaves out anything above the current directory, so an
+  # absolute or ../ path would list nothing and pass quietly.
+  case $d in /*|..|../*) echo "check-kernel: not a path inside the project: $d" >&2; exit 2 ;; esac
   [ -d "$d" ] || { echo "check-kernel: not a directory: $d" >&2; exit 2; }
   # A directory with no module at all is a mistake (a wrong <dir>), never a pass, in either mode.
   [ -n "$(find "$d" -name '*.lean' -type f -print -quit)" ] || { echo "check-kernel: no module found under $d" >&2; exit 1; }
@@ -35,6 +38,7 @@ while IFS= read -r -d '' f; do
   lake env leanchecker "$m" || { echo "check-kernel: $m failed the replay" >&2; exit 1; }
   n=$((n + 1))
 done < "$tmp"
+# Only a diff can replay nothing: in `all` mode every <dir> holds a module, and every module is listed.
 if [ "$n" -eq 0 ]; then
   echo "check-kernel: no module under $* changed since $base; nothing replayed"
   exit 0
