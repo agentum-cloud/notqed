@@ -1,10 +1,12 @@
 #!/bin/sh
-# Fails if any theorem under the given name roots rests on an axiom other than propext, Classical.choice and Quot.sound.
-# usage (from the Lake project root): scripts/check-axioms <RootModule> [<NameRoot>[,<NameRoot>...]]
+# Fails if any theorem in the modules under the given roots rests on an axiom other than propext, Classical.choice and
+# Quot.sound. It sees `theorem` declarations only: an `example` never enters the environment, and a `def` is not
+# checked, so a `sorry` or `native_decide` there needs the grep in SKILL.md.
+# usage (from the Lake project root): <notqed>/scripts/check-axioms <RootModule> [<Root>[,<Root>...]]
 #   RootModule: a module that imports everything to audit (for example MyLib)
-#   NameRoot:   first component of the theorem names to audit; defaults to RootModule
+#   Root:       first component of the module names to audit (MyLib for MyLib.Foo.Bar); defaults to RootModule
 set -e
-[ -n "${1:-}" ] || { echo "usage: check-axioms <RootModule> [<NameRoot>,...]" >&2; exit 2; }
+[ -n "${1:-}" ] || { echo "usage: check-axioms <RootModule> [<Root>,...]" >&2; exit 2; }
 root=$1; names=${2:-$1}
 dir=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT

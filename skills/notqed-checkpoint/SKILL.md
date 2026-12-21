@@ -6,9 +6,10 @@ description: Run the read-only gate on Lean 4 work before it is committed or pus
 # Checkpoint: the mechanical gate
 
 A checkpoint here is a check, not a save point. It changes nothing in the repository. Committing and pushing are the
-user's decision, taken after the audit in `../../SKILL.md`.
+user's decision, taken after the audit in `<notqed>/SKILL.md`.
 
-Paths below: `<notqed>` is the directory this repository was copied to (from this folder, `../../`).
+`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
 
 ## Steps
 
@@ -19,9 +20,9 @@ From the Lake project root:
 2. **Whole project builds.** `lake build`. It must exit 0 and print no `error:`.
 3. **Sorries.** `grep -rnE '\bsorry\b|\badmit\b' <SourceDir>` and report the count and places. Allowed only where the
    user agreed (`sketch` rigor).
-4. **Axioms, whole project.** `<notqed>/scripts/check-axioms <RootModule> <NameRoot>`. Every theorem under the name
-   root must rest on `propext`, `Classical.choice`, `Quot.sound` only. It names each offender and prints how many
-   theorems it checked. Zero checked is a failure, not a pass.
+4. **Axioms, whole project.** `<notqed>/scripts/check-axioms <RootModule> <Root>`. Every theorem in the modules
+   under the root must rest on `propext`, `Classical.choice`, `Quot.sound` only. It names each offender and prints
+   how many theorems it checked. Zero checked is a failure, not a pass.
 5. **Kernel replay of changed modules.** `<notqed>/scripts/check-kernel origin/main <SourceDir>`. It replays the
    compiled environment in a fresh process (the same kernel, not a second one). It stops on an unknown ref or a
    missing directory instead of skipping, and says so when no module changed.
@@ -39,7 +40,7 @@ From the Lake project root:
 
 End with: "Valid, not yet audited." A green gate says the proofs are valid and rest on the standard axioms. It does not
 say the theorems mean what their names claim. Give the changed files and the user's sentences to a fresh
-reader as described in `../../references/audit-protocol.md`.
+reader as described in `<notqed>/references/audit-protocol.md`.
 
 ## What this step does not do
 
@@ -52,4 +53,4 @@ reader as described in `../../references/audit-protocol.md`.
 ## Provenance
 
 Derived from the `checkpoint` command of cameronfreer/lean4-skills (MIT). Modified by NotQED: the commit step and the
-in-place axiom scan removed, `check-axioms` and `check-kernel` added. See `../../NOTICE`.
+in-place axiom scan removed, `check-axioms` and `check-kernel` added. See `<notqed>/NOTICE`.

@@ -10,7 +10,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/how-it-works-dark.svg">
-  <img src="docs/diagrams/how-it-works-light.svg" alt="How NotQED audits an AI-written Lean proof. The proof goes through three mechanical checks of validity: lake build, check-axioms and check-kernel. lake build catches a step that does not check but lets sorry through as a warning. check-axioms catches sorry, extra axioms and native_decide. check-kernel catches a tampered environment. None of the three checks meaning. Then a fresh reader, not the author, asks whether the theorem says what its name claims, with five questions: vacuity, tautology, negative control, name against statement, and what the world must guarantee. That catches a true theorem that says less than its name, and misses whatever the reader misses. The verdict is MERGE or DO NOT MERGE with a counterexample per finding, kept in ledger/. On DO NOT MERGE the model is strengthened or the theorem renamed, and every step runs again.">
+  <img src="docs/diagrams/how-it-works-light.svg" alt="How NotQED audits an AI-written Lean proof. The proof goes through three mechanical checks of validity: lake build, check-axioms and check-kernel. lake build catches a step that does not check but lets sorry through as a warning. check-axioms catches sorry, extra axioms and native_decide in a theorem; a grep of the source finds them anywhere else. check-kernel catches a tampered environment. None of the three checks meaning. Then a fresh reader, not the author, asks whether the theorem says what its name claims, with five questions: vacuity, tautology, negative control, name against statement, and what the world must guarantee. That catches a true theorem that says less than its name, and misses whatever the reader misses. The verdict is MERGE or DO NOT MERGE with a counterexample per finding, kept in ledger/. On DO NOT MERGE the model is strengthened or the theorem renamed, and every step runs again.">
 </picture>
 
 The mechanical checks say that a proof is valid. Only the review asks whether the theorem means what its name says.
@@ -38,11 +38,12 @@ example : (withdraw ⟨1⟩ 5).balance + 5 ≠ 1 := by decide
 count includes lemmas Lean generates, such as `Account.mk.injEq`). `check-kernel` replays the module. Yet the theorem
 says nothing about withdrawals: its proof never unfolds `withdraw`, because `0 ≤ n` holds for every natural number.
 Subtraction on `Nat` stops at 0, so the model pays out 5 from a balance of 1, and the last line proves it with
-`decide`. Two of the review's questions catch it: a `withdraw` that overdraws on purpose still satisfies the theorem
-(question 3, negative control), and the statement does not deliver what the name claims (question 4).
+`decide`. Two of the review's questions catch it. The conclusion is true by the definition of `Nat` (question 2,
+tautology): any `withdraw` at all, even one that always returns `⟨0⟩`, satisfies it. And the statement does not deliver
+what the name claims (question 4).
 
-The fix lets the model refuse. One theorem states the refusal, one the exact payout, and the last line shows that a
-withdrawal can be accepted at all:
+The fix lets the model refuse. Three theorems pin it down: a withdrawal above the balance is refused, one within it is
+accepted, and an accepted one pays out exactly. A `withdraw` that always refuses fails the second:
 
 ```lean
 structure Account where
@@ -56,6 +57,11 @@ theorem withdraw_refuses_overdraft (a : Account) (n : Nat) (h : a.balance < n) :
     withdraw a n = none := by
   simp [withdraw]; omega
 
+/-- A withdrawal within the balance is accepted, and leaves the rest. -/
+theorem withdraw_accepts_within_balance (a : Account) (n : Nat) (h : n ≤ a.balance) :
+    withdraw a n = some ⟨a.balance - n⟩ := by
+  simp [withdraw, h]
+
 /-- An accepted withdrawal pays out exactly `n`. -/
 theorem withdraw_pays_exactly (a a' : Account) (n : Nat) (h : withdraw a n = some a') :
     a'.balance + n = a.balance := by
@@ -64,7 +70,7 @@ theorem withdraw_pays_exactly (a a' : Account) (n : Nat) (h : withdraw a n = som
   · cases h; simp; omega
   · cases h
 
--- The accepting half can happen.
+-- One concrete withdrawal, accepted.
 example : withdraw ⟨10⟩ 3 = some ⟨7⟩ := rfl
 ```
 
@@ -75,11 +81,13 @@ Both versions were compiled with Lean 4.35.0 and core only, as two modules `Exam
 ```sh
 git clone https://github.com/agentum-cloud/notqed ~/.claude/skills/notqed
 # optional: the six helper skills (formalize, prove, checkpoint, ...), linked next to it
-for s in ~/.claude/skills/notqed/skills/*/; do ln -s "${s%/}" ~/.claude/skills/; done
+for s in ~/.claude/skills/notqed/skills/*/; do ln -sfn "${s%/}" ~/.claude/skills/"$(basename "$s")"; done
 ```
 
-For one project only, clone into that project's `.claude/skills/notqed` instead. The skill starts by itself when the
-assistant writes or changes Lean. To run it on demand, type:
+For one project only, clone into that project's `.claude/skills/notqed` and link the helpers into its
+`.claude/skills/` instead. The assistant loads a skill when it judges that the skill's description matches the task;
+NotQED's says "when a Lean theorem, model or law was just written", so it usually loads by itself. To run it on demand,
+type:
 
 ```text
 Audit the Lean proofs changed since origin/main with the notqed skill. Give the review to a subagent that did not write them.
@@ -102,18 +110,22 @@ ledger report and the corpus check. The scripts live in the NotQED clone and run
 ```sh
 NOTQED=~/notqed                                    # where you cloned https://github.com/agentum-cloud/notqed
 lake build
+grep -rnE '\bsorry\b|\badmit\b|native_decide' MyLib   # prints nothing when no proof uses them
 $NOTQED/scripts/check-axioms MyLib                 # <module to import> [<root of the modules to audit>]
 $NOTQED/scripts/check-kernel origin/main MyLib     # replays the modules under MyLib/ changed since origin/main
 $NOTQED/scripts/check-kernel all MyLib             # replays every module under MyLib/, for a nightly run
 ```
 
-- `check-axioms` imports the module you name and checks every theorem in the modules under the root (the second
+- The `grep` finds `sorry`, `admit` and `native_decide` anywhere in the source, including in an `example` or a `def`,
+  which `check-axioms` does not see.
+- `check-axioms` imports the module you name and checks every `theorem` in the modules under the root (the second
   argument, which defaults to the first). It fails on any axiom other than `propext`, `Classical.choice` and
   `Quot.sound`: an `axiom` of your own, `sorryAx` (what `sorry` leaves) or `Lean.ofReduceBool` (what `native_decide`
   leaves).
 - `check-kernel` replays the compiled environment in a fresh process with `leanchecker` (the tool also known as
-  lean4checker). That is the same kernel code run again, not a second implementation. It stops on a missing directory,
-  an unknown ref, or `all` that finds no module, and when a diff changes no module it says so instead of counting.
+  lean4checker). That is the same kernel code run again, not a second implementation. It replays what `lake build`
+  compiled, so run it after the build. It stops on a missing directory, one with no module, or an unknown ref, and when
+  a diff changes no module it says so instead of counting.
 
 On the example above:
 
@@ -121,7 +133,7 @@ On the example above:
 $ $NOTQED/scripts/check-axioms Example.Before Example
 4 theorems rest on propext, Classical.choice and Quot.sound only
 $ $NOTQED/scripts/check-axioms Example.After Example
-7 theorems rest on propext, Classical.choice and Quot.sound only
+8 theorems rest on propext, Classical.choice and Quot.sound only
 $ $NOTQED/scripts/check-kernel all Example
 check-kernel: 2 modules replayed by leanchecker
 $ $NOTQED/scripts/check-kernel HEAD Example
@@ -152,7 +164,7 @@ The answer is a verdict, MERGE or DO NOT MERGE, and findings ranked, each with a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/green-is-not-meaningful-dark.svg">
-  <img src="docs/diagrams/green-is-not-meaningful-light.svg" alt="Nested sets, not to scale. Inside the files whose lake build is green are those that rest only on propext, Classical.choice and Quot.sound; check-axioms tells them apart, since sorry, an axiom and native_decide still build green. Inside those are the valid ones, which the kernel replays in a fresh process; check-kernel catches an environment changed by meta code. Inside those, smaller still, are the theorems that say what their names claim. Between valid and meaningful lie the defect shapes: no state satisfies the hypotheses, the definition already contains the conclusion, the model has no actor, output or clock, every safety theorem holds at fuel zero, the negative control also holds for the correct case, and a proof over the rationals of code that uses integer division. Only a reader who attacks the statement can tell which side a theorem is on.">
+  <img src="docs/diagrams/green-is-not-meaningful-light.svg" alt="Nested sets, not to scale. Inside the files whose lake build is green are those whose theorems rest only on propext, Classical.choice and Quot.sound; check-axioms tells them apart, and a grep of the source finds sorry and native_decide outside theorems, since sorry, an axiom and native_decide still build green. Inside those are the valid ones, which the kernel replays in a fresh process; check-kernel catches an environment changed by meta code. Inside those, smaller still, are the theorems that say what their names claim. Between valid and meaningful lie the defect shapes: no state satisfies the hypotheses, the definition already contains the conclusion, the model has no actor, output or clock, every safety theorem holds at fuel zero, the negative control also holds for the correct case, and a proof over the rationals of code that uses integer division. Only a reader who attacks the statement can tell which side a theorem is on.">
 </picture>
 
 Shapes seen so far, in one project (all of them in [`references/defect-patterns.md`](references/defect-patterns.md),
@@ -178,8 +190,10 @@ ends with:
 totals: 45 findings in 9 rounds; blocks-merge=13, fix-before-use=23, record=9; fixed=36, accepted-as-limit=9, disputed-by-author-and-reviewer-agreed=0
 ```
 
-That is 45 confirmed findings in 9 review rounds of one project; 13 blocked a merge. None was an invalid proof; 10
-concern the tests, checks and assumptions around the proofs rather than a theorem's statement. The reviewers were AI
+That is 45 confirmed findings in 9 review rounds of one project; 13 blocked a merge. Each finding names a pattern from
+[`references/defect-patterns.md`](references/defect-patterns.md) or a new one, and none of those is an invalid proof.
+The report's `by pattern` line shows 10 findings under patterns 8, 9, 12, 14 and 15, which are about the assumptions,
+reports, checkers, tests and design rules around the proofs rather than a theorem's statement. The reviewers were AI
 agents. No row was logged live: 33 were reconstructed afterwards from review messages, 12 were logged from them the
 same day. A round with no finding leaves no row, so the counts have no denominator and do not say what the reviews
 missed.

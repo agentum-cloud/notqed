@@ -5,9 +5,10 @@ description: Audit Lean 4 proofs written or changed by an AI before trusting the
 
 # Lean proof audit
 
-A Lean proof that builds is valid. It is not necessarily meaningful. AI-written proofs fail in the second way far more
-often than in the first: the theorem is true and proved, and says less than its name and docstring claim. A build does
-not catch this. A kernel replay does not catch it. Only a reader who attacks the statement does.
+A Lean proof that builds, with no `sorry` and only the three classical axioms, is valid. It is not necessarily
+meaningful. The defects that reviews of AI-written proofs have found so far were of the second kind (see `ledger/`):
+the theorem is true and proved, and says less than its name and docstring claim. A build does not catch this. A kernel
+replay does not catch it. Only a reader who attacks the statement does.
 
 Run the mechanical checks first, because they are cheap. Then do the review, because that is where the defects are.
 
@@ -37,13 +38,14 @@ From the Lake project root, with `<notqed>` the directory this file is in:
 ```sh
 lake build                                             # every proof compiles
 grep -rnE '\bsorry\b|\badmit\b|native_decide' <SourceDir>   # nothing in proofs
-<notqed>/scripts/check-axioms <RootModule> <NameRoot>  # every theorem rests on the three classical axioms only
+<notqed>/scripts/check-axioms <RootModule> <Root>      # every theorem rests on the three classical axioms only
 <notqed>/scripts/check-kernel origin/main <SourceDir>  # changed modules replayed by leanchecker in a fresh process
 ```
 
-- `check-axioms` walks the axioms reachable from all theorems in the modules under the name root in one shared
+- `check-axioms` walks the axioms reachable from all theorems in the modules under the root in one shared
   traversal. It fails on an `axiom`, a `sorryAx` and the `Lean.ofReduceBool` that `native_decide` leaves behind, and
-  names each offender.
+  names each offender. It sees `theorem` declarations only: a `sorry` or `native_decide` in an `example` or a `def` is
+  for the grep.
 - `check-kernel` runs `leanchecker`, which ships with the toolchain, so it needs nothing installed. It replays the
   compiled environment in a fresh process: the same kernel code run again outside the elaborator, not a second
   implementation. Replaying a whole library with Mathlib takes minutes, so replay only the modules that changed and run

@@ -1,8 +1,8 @@
 /-
 Body of the axiom check; scripts/check-axioms prepends `import Lean` and `import <RootModule>`.
-Every theorem whose name starts with one of the roots in $AUDIT_ROOTS (comma separated) may rest on the three axioms
-of Lean's classical core and nothing else: no `axiom`, no `sorryAx`, no `Lean.ofReduceBool` (what `native_decide`
-leaves behind).
+Every theorem declared in a module whose name starts with one of the roots in $AUDIT_ROOTS (comma separated) may rest
+on the three axioms of Lean's classical core and nothing else: no `axiom`, no `sorryAx`, no `Lean.ofReduceBool` (what
+`native_decide` leaves behind). Only `theorem` declarations are checked: an `example` is not in the environment.
 
 One shared traversal collects the axioms reachable from all those theorems. If they are within the allowed three,
 every theorem is. Only when they are not does it walk theorem by theorem to name the offenders.
@@ -47,7 +47,7 @@ private def axiomsOf (env : Environment) (names : Array Name) : Array Name :=
 
 run_cmd do
   let roots ← readRoots
-  if roots.isEmpty then throwError "set AUDIT_ROOTS to the name roots of the theorems to audit"
+  if roots.isEmpty then throwError "set AUDIT_ROOTS to the roots of the module names to audit"
   let env ← getEnv
   let thms := ourTheorems env roots
   if thms.isEmpty then throwError "no theorem found under {roots}: wrong roots?"

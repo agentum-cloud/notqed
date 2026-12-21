@@ -1,7 +1,8 @@
 # Defect patterns of AI-written Lean models
 
-These recurred across several independent reviews of one body of proofs (contract and accounting models, about 600
-theorems). None of them was a wrong proof. Each was a true theorem that said less than it seemed to.
+These recurred in reviews, by AI agents, of the proofs of one project (contract and accounting models); the findings
+that were logged are in `ledger/`. None of them was a wrong proof. Each was a true theorem that said less than it
+seemed to.
 
 ## 1. The model lacks the thing the theorem is about
 
@@ -319,5 +320,5 @@ is, list the gap under what is not modelled, and close it in the system with a m
 1. Author states the plan's laws in plain words before proving.
 2. Author proves, adds a negative control and a satisfiability example per law.
 3. Mechanical checks (section 1 of the skill).
-4. Independent review by commit. Author fixes by the root. Same reviewer re-checks.
+4. Review by commit, by a reader who did not write the proofs. Author fixes by the root. Same reviewer re-checks.
 5. Only then merge, and generate implementation test cases from the model.

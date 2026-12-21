@@ -5,6 +5,9 @@ description: Find out whether a Lean 4 proof was really proved, and where an une
 
 # Was it proved, and what does it rest on?
 
+`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
+
 A green `lake build` does not mean a theorem was proved. Lean admits a declaration that failed to elaborate by
 inserting a synthetic `sorry`, and an axiom report cannot tell that from a `sorry` somebody typed.
 
@@ -38,7 +41,8 @@ Run one such pair per headline theorem. Then:
    code, so the compiler is trusted instead of the kernel. That is a different claim from "the kernel checked it".
 4. Any axiom beyond `propext`, `Classical.choice`, `Quot.sound` is a custom axiom. A hard theorem assumed as an
    `axiom` and then applied compiles perfectly.
-5. `<notqed>/scripts/check-axioms` does steps 3 and 4 for every theorem under a name root and names each offender.
+5. `<notqed>/scripts/check-axioms` does steps 3 and 4 for every theorem in the modules under a root and names each
+   offender.
 
 ## Where an axiom comes from
 
@@ -66,10 +70,10 @@ unparsable, 270 that never entered the environment and 560 admitted with `sorryA
   the statement already requires it. Report whether the statement or the proof introduced it.
 - A model is not dishonest because its output carries `sorryAx`; Lean admitted the declaration.
 - Do not claim a theorem is constructively provable. This reports what a proof rests on.
-- None of this says the theorem means what its name claims. That is the audit in `../../SKILL.md`.
+- None of this says the theorem means what its name claims. That is the audit in `<notqed>/SKILL.md`.
 
 ## Provenance
 
 Derived from the `lean-generated-proof-audit` and `lean-axiom-provenance` skills of vince-gonzalez/gonzalgo
 (Apache-2.0). Modified by NotQED: condensed to what needs no installed tool, procedures rewritten with Lean's own
-`#check` and `#print axioms`, and the gonzalgo commands reduced to an optional pointer. See `../../NOTICE`.
+`#check` and `#print axioms`, and the gonzalgo commands reduced to an optional pointer. See `<notqed>/NOTICE`.

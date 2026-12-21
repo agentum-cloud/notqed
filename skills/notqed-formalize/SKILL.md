@@ -5,8 +5,11 @@ description: Turn a rule stated in one plain sentence into a Lean 4 model and th
 
 # Formalize: from a sentence to a Lean statement
 
+`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
+
 This step owns the theorem header. The proof step never edits it. A statement that is too weak is the most common
-defect in AI-written proofs (see `../../references/defect-patterns.md`), so most of the care goes here.
+defect in AI-written proofs (see `<notqed>/references/defect-patterns.md`), so most of the care goes here.
 
 ## 1. Take one sentence per rule
 
@@ -68,10 +71,10 @@ next to the original; stop and leave the `sorry`. Wait for the user's choice.
   pushes.
 - Existing docstrings are API: never rewrite one on a declaration that already exists.
 - When the statement is ready, go to `../notqed-prove/SKILL.md`; after the proof, `../notqed-checkpoint/SKILL.md`,
-  then the audit in `../../SKILL.md`.
+  then the audit in `<notqed>/SKILL.md`.
 
 ## Provenance
 
 Derived from the `formalize` command and the `lean4` skill of cameronfreer/lean4-skills (MIT). Modified by NotQED:
 rewritten for NotQED, with the verbatim-sentence convention, the satisfiability and negative-control steps added, and
-the plugin machinery removed. See `../../NOTICE`.
+the plugin machinery removed. See `<notqed>/NOTICE`.

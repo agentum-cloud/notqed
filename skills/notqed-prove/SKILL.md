@@ -5,6 +5,9 @@ description: Fill the sorries of a Lean 4 theorem one step at a time without eve
 
 # Prove: fill the sorries, never touch the header
 
+`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
+
 ## The one rule
 
 The declaration header is the contract: everything from `theorem` or `lemma` through `:=`, including hypotheses,
@@ -47,7 +50,7 @@ suggestions the user approves. Do not prove the negation unless asked.
 - the file builds, and no `sorry` remains in the agreed scope;
 - the header is byte-for-byte the one you were given (check with `git diff` on the header lines);
 - you say "valid, not yet audited". A build with no `sorry` and standard axioms shows the proof is valid. It does
-  not show the theorem says what its name and docstring claim: that is what the audit in `../../SKILL.md` checks.
+  not show the theorem says what its name and docstring claim: that is what the audit in `<notqed>/SKILL.md` checks.
 
 Then run `../notqed-checkpoint/SKILL.md`. No commits and no pushes from this step.
 
@@ -56,4 +59,4 @@ Then run `../notqed-checkpoint/SKILL.md`. No commits and no pushes from this ste
 Derived from the `lean-proof` skill of leanprover/skills (Apache-2.0) and the `prove` command and header rules of
 cameronfreer/lean4-skills (MIT). Modified by NotQED: combined and shortened, commit and run-store machinery removed,
 the statement rule made absolute, and the claim that a build with standard axioms is "sound" replaced by "valid, not
-yet audited". See `../../NOTICE`.
+yet audited". See `<notqed>/NOTICE`.

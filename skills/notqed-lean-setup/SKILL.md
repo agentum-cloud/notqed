@@ -5,6 +5,9 @@ description: Get a working Lean 4 and Mathlib project on a machine that has none
 
 # Lean setup for a newcomer
 
+`<notqed>` below is the NotQED clone (`~/.claude/skills/notqed` in the README's install). Read paths from there, not
+as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
+
 NotQED needs a Lean 4 toolchain that includes `leanchecker`, plus Lake, `git` and `bash`. Nothing here is installed
 without the user saying yes.
 
@@ -59,4 +62,4 @@ missing, the installed toolchain is too old or incomplete: update it with `elan`
 
 The cache and quiet-build advice is derived from the `mathlib-build` skill of leanprover/skills (Apache-2.0). The rest
 is NotQED's own. Modified by NotQED: the mathlib-build text was reworded and extended. (The upstream `lean-setup` skill is about building the Lean compiler repository itself, which a
-newcomer does not need; it was not used.) See `../../NOTICE`.
+newcomer does not need; it was not used.) See `<notqed>/NOTICE`.
