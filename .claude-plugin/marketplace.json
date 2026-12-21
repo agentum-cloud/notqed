@@ -1,6 +1,10 @@
 {
   "name": "notqed",
-  "owner": { "name": "Agentum Cloud, LLC", "url": "https://github.com/agentum-cloud" },
+  "description": "NotQED: audit AI-written Lean 4 proofs before you trust them.",
+  "owner": {
+    "name": "Agentum Cloud, LLC",
+    "url": "https://github.com/agentum-cloud"
+  },
   "plugins": [
     {
       "name": "notqed",
