@@ -30,6 +30,8 @@ run 2 HEAD NoSuchDir;   grep -q 'not a directory: NoSuchDir' "$tmp/out" || fail 
 run 2 all NoSuchDir;    grep -q 'not a directory: NoSuchDir' "$tmp/out" || fail "missing dir not named (all)"
 run 2 HEAD Lib Lib/A.lean;                                                  # a file is not a directory
 run 1 all Empty;        grep -q 'no module found under Empty' "$tmp/out" || fail "all with no module not refused"
+run 1 HEAD Empty;       grep -q 'no module found under Empty' "$tmp/out" || fail "diff on a dir with no module not refused"
+run 1 HEAD Lib Empty;   grep -q 'no module found under Empty' "$tmp/out" || fail "second dir with no module not refused"
 run 0 HEAD Lib
 grep -q 'no module under Lib changed since HEAD' "$tmp/out" || fail "empty diff not said plainly"
 ! grep -q 'modules replayed' "$tmp/out" || fail "empty diff reported as replayed"
@@ -41,4 +43,10 @@ grep -q '2 modules replayed' "$tmp/out" || fail "diff count"
 run 0 all Lib;          [ "$(replayed)" = "Lib.A Lib.B Lib.C " ] || fail "all replayed: $(replayed)"
 echo x > Lib/Bad.lean
 run 1 HEAD Lib;         grep -q 'Lib.Bad failed the replay' "$tmp/out" || fail "failed replay not named"
-echo "ok: check-kernel refuses a missing dir and an empty full run, says when a diff changes nothing, replays the rest"
+# A Lake project in a subdirectory of its git repo: git diff must list paths from there, as ls-files does.
+mkdir -p sub/Lib; echo x > sub/Lib/D.lean
+git add sub && git -c user.name=t -c user.email=t@example.invalid commit -qm sub
+echo y >> sub/Lib/D.lean
+cd sub; run 0 HEAD Lib; cd ..
+[ "$(replayed)" = "Lib.D " ] || fail "subdirectory project replayed: $(replayed)"
+echo "ok: check-kernel refuses a missing dir or one with no module, says when a diff changes nothing, replays the rest"
