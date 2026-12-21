@@ -1,6 +1,6 @@
 ---
 name: notqed-checkpoint
-description: Run the read-only gate on Lean 4 work before it is committed or pushed. Builds, counts sorries, checks axioms for the whole project and replays changed modules in an independent checker. Use after proving and before the audit. It never commits, stages or pushes.
+description: Run the read-only gate on Lean 4 work before it is committed or pushed. Builds, counts sorries, checks axioms for the whole project and replays changed modules with leanchecker in a fresh process. Use after proving and before the audit. It never commits, stages or pushes.
 ---
 
 # Checkpoint: the mechanical gate
@@ -22,8 +22,9 @@ From the Lake project root:
 4. **Axioms, whole project.** `<notqed>/scripts/check-axioms <RootModule> <NameRoot>`. Every theorem under the name
    root must rest on `propext`, `Classical.choice`, `Quot.sound` only. It names each offender and prints how many
    theorems it checked. Zero checked is a failure, not a pass.
-5. **Independent replay of changed modules.** `<notqed>/scripts/check-kernel origin/main <SourceDir>`. It stops on an
-   unknown ref instead of skipping.
+5. **Kernel replay of changed modules.** `<notqed>/scripts/check-kernel origin/main <SourceDir>`. It replays the
+   compiled environment in a fresh process (the same kernel, not a second one). It stops on an unknown ref or a
+   missing directory instead of skipping, and says so when no module changed.
 6. **Where an axiom comes from**, if step 4 fails: `../notqed-sorry-provenance/SKILL.md`.
 
 ## Report
@@ -37,7 +38,7 @@ From the Lake project root:
 | Kernel replay | N modules, ok / failures |
 
 End with: "Valid, not yet audited." A green gate says the proofs are valid and rest on the standard axioms. It does not
-say the theorems mean what their names claim. Give the changed files and the user's sentences to an independent
+say the theorems mean what their names claim. Give the changed files and the user's sentences to a fresh
 reader as described in `../../references/audit-protocol.md`.
 
 ## What this step does not do

@@ -2,57 +2,217 @@
 
 **A proof that builds is not yet a proof of what you think it proves.**
 
-NotQED is a skill for AI coding assistants (Claude Code, Codex and the like) that audits Lean 4 proofs written by an
-AI. It checks three things, in this order of importance:
+- For Claude Code users: a skill that makes your assistant audit the Lean it writes. A skill is a folder of Markdown
+  instructions that the assistant reads when a task matches it.
+- For Lean users: two bash scripts and five review questions. No AI is needed.
 
-1. the theorem **says what its name claims** (not empty, not a tautology, not true only because the model is too weak);
-2. it rests on the **three classical axioms and nothing else**;
-3. the proof is **valid in a second, independent checker**.
+## How it works
 
-The third is the cheapest and the least likely to find anything. The first is where the defects are.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/how-it-works-dark.svg">
+  <img src="docs/diagrams/how-it-works-light.svg" alt="How NotQED audits an AI-written Lean proof. The proof goes through three mechanical checks of validity: lake build, check-axioms and check-kernel. lake build catches a step that does not check but lets sorry through as a warning. check-axioms catches sorry, extra axioms and native_decide. check-kernel catches a tampered environment. None of the three checks meaning. Then a fresh reader, not the author, asks whether the theorem says what its name claims, with five questions: vacuity, tautology, negative control, name against statement, and what the world must guarantee. That catches a true theorem that says less than its name, and misses whatever the reader misses. The verdict is MERGE or DO NOT MERGE with a counterexample per finding, kept in ledger/. On DO NOT MERGE the model is strengthened or the theorem renamed, and every step runs again.">
+</picture>
 
-> License: Apache-2.0, see [`LICENSE`](LICENSE).
+The mechanical checks say that a proof is valid. Only the review asks whether the theorem means what its name says.
+In this README, the *model* is the set of Lean definitions that describe your system, not the AI.
 
-## Why
+## Example: green, and empty
 
-An AI that writes Lean can make `lake build` go green quickly. A green build means the proof is valid. It does not mean
-the theorem is meaningful. In our own use, independent review of AI-written laws turned up, in every round so far,
-theorems that were true, proved, and said less than their names and docstrings claimed. None of the findings was an
-invalid proof. Typical shapes (see [`references/defect-patterns.md`](references/defect-patterns.md)):
+```lean
+structure Account where
+  balance : Nat
+
+def withdraw (a : Account) (n : Nat) : Account :=
+  ⟨a.balance - n⟩
+
+/-- Withdrawing never overdraws the account. -/
+theorem withdraw_never_overdraws (a : Account) (n : Nat) :
+    0 ≤ (withdraw a n).balance :=
+  Nat.zero_le _
+
+-- Withdraw 5 from a balance of 1: the account keeps 0 and the 5 is paid out anyway.
+example : (withdraw ⟨1⟩ 5).balance + 5 ≠ 1 := by decide
+```
+
+`lake build` is green. `check-axioms` prints `4 theorems rest on propext, Classical.choice and Quot.sound only` (the
+count includes lemmas Lean generates, such as `Account.mk.injEq`). `check-kernel` replays the module. Yet the theorem
+says nothing about withdrawals: its proof never unfolds `withdraw`, because `0 ≤ n` holds for every natural number.
+Subtraction on `Nat` stops at 0, so the model pays out 5 from a balance of 1, and the last line proves it with
+`decide`. Two of the review's questions catch it: a `withdraw` that overdraws on purpose still satisfies the theorem
+(question 3, negative control), and the statement does not deliver what the name claims (question 4).
+
+The fix lets the model refuse. One theorem states the refusal, one the exact payout, and the last line shows that a
+withdrawal can be accepted at all:
+
+```lean
+structure Account where
+  balance : Nat
+
+def withdraw (a : Account) (n : Nat) : Option Account :=
+  if n ≤ a.balance then some ⟨a.balance - n⟩ else none
+
+/-- A withdrawal larger than the balance is refused. -/
+theorem withdraw_refuses_overdraft (a : Account) (n : Nat) (h : a.balance < n) :
+    withdraw a n = none := by
+  simp [withdraw]; omega
+
+/-- An accepted withdrawal pays out exactly `n`. -/
+theorem withdraw_pays_exactly (a a' : Account) (n : Nat) (h : withdraw a n = some a') :
+    a'.balance + n = a.balance := by
+  unfold withdraw at h
+  split at h
+  · cases h; simp; omega
+  · cases h
+
+-- The accepting half can happen.
+example : withdraw ⟨10⟩ 3 = some ⟨7⟩ := rfl
+```
+
+Both versions were compiled with Lean 4.35.0 and core only, as two modules `Example.Before` and `Example.After`.
+
+## Quickstart: Claude Code
+
+```sh
+git clone https://github.com/agentum-cloud/notqed ~/.claude/skills/notqed
+# optional: the six helper skills (formalize, prove, checkpoint, ...), linked next to it
+for s in ~/.claude/skills/notqed/skills/*/; do ln -s "${s%/}" ~/.claude/skills/; done
+```
+
+For one project only, clone into that project's `.claude/skills/notqed` instead. The skill starts by itself when the
+assistant writes or changes Lean. To run it on demand, type:
+
+```text
+Audit the Lean proofs changed since origin/main with the notqed skill. Give the review to a subagent that did not write them.
+```
+
+You get the results of the scripts, then a verdict (MERGE or DO NOT MERGE) and the findings ranked by severity, each
+with a counterexample or a fix.
+
+Codex and other assistants that read an `AGENTS.md`: put the repository anywhere in your project and add
+
+```markdown
+When a Lean proof is written or changed, follow notqed/SKILL.md before calling it done.
+```
+
+## Quickstart: no AI
+
+You need a Lean 4 toolchain that ships `leanchecker` (tried with 4.35.0), Lake, `git` and `bash`; `python3` for the
+ledger report and the corpus check. The scripts live in the NotQED clone and run from your Lake project's root:
+
+```sh
+NOTQED=~/notqed                                    # where you cloned https://github.com/agentum-cloud/notqed
+lake build
+$NOTQED/scripts/check-axioms MyLib                 # <module to import> [<root of the modules to audit>]
+$NOTQED/scripts/check-kernel origin/main MyLib     # replays the modules under MyLib/ changed since origin/main
+$NOTQED/scripts/check-kernel all MyLib             # replays every module under MyLib/, for a nightly run
+```
+
+- `check-axioms` imports the module you name and checks every theorem in the modules under the root (the second
+  argument, which defaults to the first). It fails on any axiom other than `propext`, `Classical.choice` and
+  `Quot.sound`: an `axiom` of your own, `sorryAx` (what `sorry` leaves) or `Lean.ofReduceBool` (what `native_decide`
+  leaves).
+- `check-kernel` replays the compiled environment in a fresh process with `leanchecker` (the tool also known as
+  lean4checker). That is the same kernel code run again, not a second implementation. It stops on a missing directory,
+  an unknown ref, or `all` that finds no module, and when a diff changes no module it says so instead of counting.
+
+On the example above:
+
+```text
+$ $NOTQED/scripts/check-axioms Example.Before Example
+4 theorems rest on propext, Classical.choice and Quot.sound only
+$ $NOTQED/scripts/check-axioms Example.After Example
+7 theorems rest on propext, Classical.choice and Quot.sound only
+$ $NOTQED/scripts/check-kernel all Example
+check-kernel: 2 modules replayed by leanchecker
+$ $NOTQED/scripts/check-kernel HEAD Example
+check-kernel: no module under Example changed since HEAD; nothing replayed
+$ $NOTQED/scripts/check-kernel HEAD Exmaple
+check-kernel: not a directory: Exmaple
+(exit 2)
+```
+
+Then give the changed files to a reviewer who did not write them (a colleague, or a second AI session that gets only
+the files and the claim), with the five questions below and the brief in
+[`references/audit-protocol.md`](references/audit-protocol.md).
+
+## The five questions
+
+Short forms; the full text is in [`SKILL.md`, section 2](SKILL.md#2-review-the-part-that-finds-defects). The reviewer
+answers each, for every theorem, with `file:line`.
+
+1. **Vacuity.** Show a concrete state or value that satisfies every hypothesis.
+2. **Tautology.** Is the conclusion true by the definition of the thing it is about?
+3. **Negative control.** Is there a deliberately weakened variant that must fail, and does it fail for the stated reason?
+4. **Claim against statement.** Does the statement deliver everything the name and the docstring claim?
+5. **What the world must guarantee.** Which hypotheses hold only if the surrounding system makes them hold?
+
+The answer is a verdict, MERGE or DO NOT MERGE, and findings ranked, each with a counterexample or a fix.
+
+## A green build is not a meaningful theorem
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/green-is-not-meaningful-dark.svg">
+  <img src="docs/diagrams/green-is-not-meaningful-light.svg" alt="Nested sets, not to scale. Inside the files whose lake build is green are those that rest only on propext, Classical.choice and Quot.sound; check-axioms tells them apart, since sorry, an axiom and native_decide still build green. Inside those are the valid ones, which the kernel replays in a fresh process; check-kernel catches an environment changed by meta code. Inside those, smaller still, are the theorems that say what their names claim. Between valid and meaningful lie the defect shapes: no state satisfies the hypotheses, the definition already contains the conclusion, the model has no actor, output or clock, every safety theorem holds at fuel zero, the negative control also holds for the correct case, and a proof over the rationals of code that uses integer division. Only a reader who attacks the statement can tell which side a theorem is on.">
+</picture>
+
+Shapes seen so far, in one project (all of them in [`references/defect-patterns.md`](references/defect-patterns.md),
+each with its fix):
 
 | Shape | What it looks like |
 |---|---|
-| The model lacks the thing | a law about "who may do what", in a model with no actor |
+| The model lacks the thing | a theorem about "who may do what", in a model with no actor |
 | The definition already holds the theorem | "the extension refines the base", where the extension is defined as the base plus extra rules |
 | The hypothesis fits only the identity | a substitution lemma whose only instance replaces a module with itself |
-| The control controls nothing | a "negative control" that is also true for the correct case |
-| Fuel makes everything hold | at fuel zero every safety theorem is trivially true |
+| The control controls nothing | a negative control that is also true for the correct case |
+| Fuel makes everything hold | with fuel (a step counter) at zero the evaluator refuses everything, so every safety theorem holds |
 | Two orderings, no bridge | a version order and a contract order, with nothing mapping one to the other |
 | Idealised arithmetic | a split proved over the rationals, implemented with integer division |
 | A check that fails open | a script that reports success when its file listing failed or listed nothing |
 
-A build cannot catch these, and neither can a kernel replay. A reader who attacks the statement can.
+## Evidence, and what is not yet shown
+
+The [`ledger/`](ledger/README.md) is a log of confirmed review findings. `scripts/notqed-ledger ledger/findings.jsonl`
+ends with:
+
+```text
+totals: 45 findings in 9 rounds; blocks-merge=13, fix-before-use=23, record=9; fixed=36, accepted-as-limit=9, disputed-by-author-and-reviewer-agreed=0
+```
+
+That is 45 confirmed findings in 9 review rounds of one project; 13 blocked a merge. None was an invalid proof; 10
+concern the tests, checks and assumptions around the proofs rather than a theorem's statement. The reviewers were AI
+agents. No row was logged live: 33 were reconstructed afterwards from review messages, 12 were logged from them the
+same day. A round with no finding leaves no row, so the counts have no denominator and do not say what the reviews
+missed.
+
+[`benchmarks/`](benchmarks/README.md) holds 30 seeded-defect Lean cases and 5 mutants with ground truth;
+`benchmarks/check-corpus.sh` compiles all 35. No benchmark has been run. The held-out cases are in this public
+repository, so they are held out from tuning only.
 
 ## What is in the box
 
-| Path | What it does |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/skills-dark.svg">
+  <img src="docs/diagrams/skills-light.svg" alt="Where the skills hand off. A rule in one sentence comes from the user. The writer, the assistant that proves, runs lean-setup, formalize, prove and checkpoint, helped by mathlib-style next to formalize and prove, and by sorry-provenance next to checkpoint. A failed check goes back to prove. A fresh reader, never the author, runs the notqed review with the five questions and gives a verdict with findings. MERGE ends the cycle. On DO NOT MERGE a too-weak statement goes back to formalize, and is never weakened in prove.">
+</picture>
+
+| Path | What it is |
 |---|---|
 | [`SKILL.md`](SKILL.md) | the entry point an assistant reads: when to run, the checks, the review, the limits |
-| [`scripts/check-axioms`](scripts/check-axioms) | fails if any theorem under a name root rests on an axiom other than `propext`, `Classical.choice`, `Quot.sound`. Catches `axiom`, `sorryAx` and the `ofReduceBool` that `native_decide` leaves. A few seconds for about 1,800 theorems |
-| [`scripts/check-kernel`](scripts/check-kernel) | replays changed modules with `leanchecker`, which ships with the Lean toolchain. About 7 seconds a module. Fails on an unknown ref or an odd path instead of skipping |
-| [`references/audit-protocol.md`](references/audit-protocol.md) | how to brief an independent reviewer, what a finding looks like, how to settle a disagreement |
-| [`references/defect-patterns.md`](references/defect-patterns.md) | the patterns above, with the fix for each |
-| [`ledger/`](ledger/README.md), [`scripts/notqed-ledger`](scripts/notqed-ledger) | an append-only record of confirmed review findings and a read-only report over it. `ledger/test.sh` checks it |
-| [`benchmarks/`](benchmarks/README.md) | a corpus of seeded-defect Lean cases with ground truth, the base of a later benchmark. No benchmark has been run |
-| [`skills/`](skills/) | six small text skills that take a rule from a sentence to an audited proof: `notqed-formalize`, `notqed-prove`, `notqed-checkpoint`, `notqed-sorry-provenance`, `notqed-lean-setup`, `notqed-mathlib-style`. The map and the hand-off order are in `SKILL.md` |
-| [`NOTICE`](NOTICE), [`licenses/`](licenses/) | what the skills are derived from, under which license, and how they were changed |
-| [`docs/SCRIPT-REVIEW.md`](docs/SCRIPT-REVIEW.md) | the security review of the upstream projects, and what was left out because of it |
+| [`scripts/check-axioms`](scripts/check-axioms) | fails if a theorem under the root rests on an axiom other than the three |
+| [`scripts/check-kernel`](scripts/check-kernel) | replays changed modules with `leanchecker`; fails when it would check nothing. Tested by `scripts/test-check-kernel.sh` |
+| [`references/audit-protocol.md`](references/audit-protocol.md) | how to brief a reviewer, what a finding looks like, how to settle a disagreement |
+| [`references/defect-patterns.md`](references/defect-patterns.md) | the defect shapes, with the fix for each |
+| [`ledger/`](ledger/README.md), [`scripts/notqed-ledger`](scripts/notqed-ledger) | the findings log and a read-only report over it; `ledger/test.sh` checks it |
+| [`benchmarks/`](benchmarks/README.md) | seeded-defect cases with ground truth, for a benchmark not yet run |
+| [`skills/`](skills/) | six text skills that take a rule from a sentence to an audited proof (the diagram above) |
+| [`docs/diagrams/`](docs/diagrams/) | the Graphviz sources of these diagrams; `render.sh` redraws them |
+| [`NOTICE`](NOTICE), [`licenses/`](licenses/), [`docs/SCRIPT-REVIEW.md`](docs/SCRIPT-REVIEW.md) | what was taken from upstream, under which license, and what was left out after a security review |
 
 ## Built on
 
 The skills in [`skills/`](skills/) are NotQED's own text, rewritten from three open-source projects. No upstream file is
-copied and no upstream script is shipped; the only scripts here are `check-axioms` and `check-kernel`. What came
-from where, and how each file was changed, is in [`NOTICE`](NOTICE). The license texts are in [`licenses/`](licenses/).
+copied and no upstream script is shipped; the only scripts here are `check-axioms` and `check-kernel`. What came from
+where, and how each file was changed, is in [`NOTICE`](NOTICE).
 
 | Upstream | License | What NotQED took from it |
 |---|---|---|
@@ -60,8 +220,9 @@ from where, and how each file was changed, is in [`NOTICE`](NOTICE). The license
 | [leanprover/skills](https://github.com/leanprover/skills) | Apache-2.0 | the proving method of `lean-proof`, and the Mathlib review, PR and build conventions |
 | [vince-gonzalez/gonzalgo](https://github.com/vince-gonzalez/gonzalgo) | Apache-2.0 | the three outcomes of a failed proof, and how to read what a proof rests on |
 
-Where NotQED differs: upstream says that a build with no `sorry` and the standard axioms means "the proof is sound".
-NotQED says it is valid, and that the meaning is checked by the audit. Upstream checkpoints commit; NotQED's does not.
+Where NotQED differs: lean4-skills' [`SKILL.md`](https://github.com/cameronfreer/lean4-skills/blob/main/plugins/lean4/skills/lean4/SKILL.md)
+says "if it compiles with no sorries and standard axioms only, the proof is sound". NotQED calls such a proof valid,
+and leaves its meaning to the review. Upstream checkpoints commit; NotQED's does not.
 
 Optional, external, not used by NotQED:
 
@@ -72,63 +233,28 @@ Optional, external, not used by NotQED:
 
 Install any of these only if you choose to, from their own pages, with a pinned version, after reading what they do.
 
-## Install
-
-Claude Code:
-
-```sh
-git clone <this repo> ~/.claude/skills/notqed          # for every project
-# or, for one project:
-git clone <this repo> .claude/skills/notqed
-```
-
-The skills in `skills/` are separate folders. To make them available too, copy or link each one next to `notqed`
-(for example into `~/.claude/skills/`).
-
-Codex and other assistants that read an `AGENTS.md`: put the repository anywhere in your project and add
-
-```markdown
-When a Lean proof is written or changed, follow notqed/SKILL.md before calling it done.
-```
-
-## Use
-
-From your Lake project root:
-
-```sh
-lake build
-scripts/check-axioms MyLib MyLib                 # <RootModule> [<NameRoot>,...]
-scripts/check-kernel origin/main MyLib           # changed modules only
-scripts/check-kernel all MyLib                   # every module; minutes, for a nightly run
-```
-
-Then give the changed files to a reader that did not write them, with the brief in
-[`references/audit-protocol.md`](references/audit-protocol.md): the plan's laws in plain words, the commits to read, the
-five questions. Ask for a verdict (merge or not) and ranked findings with a counterexample each.
-
-Example output of the axiom check:
-
-```text
-1813 theorems rest on propext, Classical.choice and Quot.sound only
-```
-
-and when one does not:
-
-```text
-error: axioms outside [propext, Classical.choice, Quot.sound]: [MyLib.bad]
-MyLib.from_bad: #[MyLib.bad]
-```
-
-## Requirements
-
-- a Lean 4 toolchain that ships `leanchecker` (tried with 4.35.0, in a project that uses Mathlib);
-- Lake, `git` and `bash`.
-
 ## Limits
 
 - It audits proofs, not programs. A proved model does not prove the code that implements it. Generate test cases from
   the model and make the code reproduce each one.
-- The mechanical checks guard against a wrong toolchain, tampering and stray axioms. They say nothing about meaning.
-- Nothing here proves Lean itself consistent. Independent checkers reduce the trust placed in one implementation of the
-  kernel; they do not remove it.
+- The mechanical checks guard against tampering and stray axioms. They say nothing about meaning.
+- Nothing here proves Lean itself consistent. `check-kernel` runs the same kernel again. Separate implementations of
+  the kernel, such as `nanoda` and `lean4lean` (the 4.35.0 toolchain ships both), would reduce the trust placed in one
+  implementation without removing it; NotQED does not run them.
 - The review is only as good as the reader. Use one that has not seen the author's reasoning.
+
+## Contributing
+
+The most useful contributions show NotQED wrong or incomplete:
+
+- **A counterexample**: a theorem that passes the scripts and a review with the five questions, yet says less than its
+  name. Open an issue with the Lean.
+- **A new defect shape**, in generic words, with its fix, for [`references/defect-patterns.md`](references/defect-patterns.md).
+- **A corpus case** for [`benchmarks/corpus/`](benchmarks/corpus/), with its `truth.json`; `benchmarks/check-corpus.sh`
+  must pass.
+
+A change to a script comes with a test that fails without it, as `scripts/test-check-kernel.sh` and `ledger/test.sh` do.
+
+## License
+
+Apache-2.0, see [`LICENSE`](LICENSE).

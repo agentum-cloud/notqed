@@ -32,23 +32,26 @@ proof is valid. It does not show the theorem is meaningful.
 
 ## 1. Mechanical checks (seconds)
 
-From the Lake project root:
+From the Lake project root, with `<notqed>` the directory this file is in:
 
 ```sh
-lake build                                      # every proof compiles
+lake build                                             # every proof compiles
 grep -rnE '\bsorry\b|\badmit\b|native_decide' <SourceDir>   # nothing in proofs
-scripts/check-axioms <RootModule> <NameRoot>    # every theorem rests on propext, Classical.choice, Quot.sound only
-scripts/check-kernel origin/main <SourceDir>    # changed modules replayed by an independent checker (~7 s each)
+<notqed>/scripts/check-axioms <RootModule> <NameRoot>  # every theorem rests on the three classical axioms only
+<notqed>/scripts/check-kernel origin/main <SourceDir>  # changed modules replayed by leanchecker in a fresh process
 ```
 
-- `check-axioms` walks the axioms reachable from all theorems under the name root in one shared traversal. It fails on
-  an `axiom`, a `sorryAx` and the `Lean.ofReduceBool` that `native_decide` leaves behind, and names each offender.
-- `check-kernel` runs `leanchecker`, which ships with the toolchain, so it needs nothing installed. Replaying a whole
-  library with Mathlib takes minutes, so replay only the modules that changed and run `scripts/check-kernel all <dir>`
-  nightly.
-- These two checks guard against a wrong toolchain, tampering and stray axioms. They say nothing about meaning.
-- They must not fail open: an unknown ref, a failing listing or an odd path stops them with a non-zero exit, and they
-  print how many modules they checked. A green result that checked nothing is a defect (pattern 13).
+- `check-axioms` walks the axioms reachable from all theorems in the modules under the name root in one shared
+  traversal. It fails on an `axiom`, a `sorryAx` and the `Lean.ofReduceBool` that `native_decide` leaves behind, and
+  names each offender.
+- `check-kernel` runs `leanchecker`, which ships with the toolchain, so it needs nothing installed. It replays the
+  compiled environment in a fresh process: the same kernel code run again outside the elaborator, not a second
+  implementation. Replaying a whole library with Mathlib takes minutes, so replay only the modules that changed and run
+  `<notqed>/scripts/check-kernel all <dir>` nightly.
+- These two checks guard against tampering and stray axioms. They say nothing about meaning.
+- They must not fail open: an unknown ref, a failing listing, an odd path, a directory that does not exist or an `all`
+  run that finds no module stops them with a non-zero exit. They print how many theorems or modules they checked, and
+  a diff that changes no module says so in words. A green result that checked nothing is a defect (pattern 13).
 
 If a check fails on an axiom and you need to know where it comes from, or whether a green build admitted a failed proof,
 read `skills/notqed-sorry-provenance/SKILL.md`.
@@ -89,5 +92,6 @@ restatement of what the code does.
 
 - This audits proofs, not programs. A proved model does not prove the code that implements it. Generate test cases from
   the model and make the code reproduce each one.
-- Nothing here proves Lean itself consistent. The independent checkers reduce the trust placed in one implementation
-  of the kernel, they do not remove it.
+- Nothing here proves Lean itself consistent. `check-kernel` runs the same kernel again. Separate implementations of
+  the kernel, such as `nanoda` and `lean4lean`, would reduce the trust placed in one implementation without removing
+  it; NotQED does not run them.
