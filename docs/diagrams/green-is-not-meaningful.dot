@@ -23,7 +23,7 @@ digraph "A green build is not a meaningful theorem" {
           <tr><td align="left">• every safety theorem holds at fuel zero</td></tr>
           <tr><td align="left">• the negative control also holds for the correct case</td></tr>
           <tr><td align="left">• proved over ℚ, implemented with integer division</td></tr>
-          <tr><td align="left"><font color="C_MUTED">and more in references/defect-patterns.md</font></td></tr></table>>]
+          <tr><td align="left"><font color="C_MUTED">and more in the defect-patterns reference</font></td></tr></table>>]
         subgraph cluster_meaning {
           label=""; style="rounded,filled"; fillcolor="C_OK_BG"; color="C_OK"; penwidth=2; margin=10;
           m_note [label=<<b>says what its name claims</b><br/><font color="C_MUTED">only a reader who attacks the statement can tell</font>>]

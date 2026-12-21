@@ -52,7 +52,7 @@
 <text xml:space="preserve" text-anchor="start" x="65.62" y="-171.25" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">• every safety theorem holds at fuel zero</text>
 <text xml:space="preserve" text-anchor="start" x="65.62" y="-154.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">• the negative control also holds for the correct case</text>
 <text xml:space="preserve" text-anchor="start" x="65.62" y="-137.75" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">• proved over ℚ, implemented with integer division</text>
-<text xml:space="preserve" text-anchor="start" x="65.62" y="-121" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#59636e">and more in references/defect&#45;patterns.md</text>
+<text xml:space="preserve" text-anchor="start" x="65.62" y="-121" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#59636e">and more in the defect&#45;patterns reference</text>
 </g>
 <!-- a_note&#45;&gt;k_note -->
 <!-- m_note -->

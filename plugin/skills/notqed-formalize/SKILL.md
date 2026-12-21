@@ -5,12 +5,8 @@ description: Turn a rule stated in one plain sentence into a Lean 4 model and th
 
 # Formalize: from a sentence to a Lean statement
 
-`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
-(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
-as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
-
-This step owns the theorem header. The proof step never edits it. A statement that is too weak is the most common
-defect in AI-written proofs (see `<notqed>/references/defect-patterns.md`), so most of the care goes here.
+This step owns the theorem header. The proof step never edits it. A statement that is too weak is the most common defect
+in AI-written proofs (see `${CLAUDE_SKILL_DIR}/../notqed/references/defect-patterns.md`), so most of the care goes here.
 
 ## 1. Take one sentence per rule
 
@@ -44,7 +40,7 @@ from the project root; the only warning should be the `sorry`).
 
 ## 5. Show the statement is satisfiable and can fail
 
-- Write an `example` (or `#eval`) that builds a concrete state meeting every hypothesis. If you cannot, the theorem is
+- Write an `example` that builds a concrete state meeting every hypothesis. If you cannot, the theorem is
   empty.
 - Write the weakened or violating case that must be refused, and say what makes it fail. A control that is also true
   for the correct case controls nothing.
@@ -71,11 +67,12 @@ next to the original; stop and leave the `sorry`. Wait for the user's choice.
 - Writes only the files the user asked for. Does not overwrite an existing file without being told to. No commits, no
   pushes.
 - Existing docstrings are API: never rewrite one on a declaration that already exists.
-- When the statement is ready, go to `../notqed-prove/SKILL.md`; after the proof, `../notqed-checkpoint/SKILL.md`,
-  then the audit in `<notqed>/SKILL.md`.
+- When the statement is ready, go to the `notqed-prove` skill; after the proof, the `notqed-checkpoint` skill,
+  then the audit in the `notqed` skill.
 
 ## Provenance
 
 Derived from the `formalize` command and the `lean4` skill of cameronfreer/lean4-skills (MIT). Modified by NotQED:
 rewritten for NotQED, with the verbatim-sentence convention, the satisfiability and negative-control steps added, and
-the plugin machinery removed. See `<notqed>/NOTICE`.
+the plugin machinery removed. See `NOTICE` in the NotQED repository
+(https://github.com/agentum-cloud/notqed/blob/main/NOTICE).

@@ -5,17 +5,13 @@ description: Fill the sorries of a Lean 4 theorem one step at a time without eve
 
 # Prove: fill the sorries, never touch the header
 
-`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
-(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
-as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
-
 ## The one rule
 
 The declaration header is the contract: everything from `theorem` or `lemma` through `:=`, including hypotheses,
 the conclusion and the docstring that holds the user's sentence. This step does not edit any of it.
 
 If the proof cannot be finished because the statement is false, too strong or does not say what was meant, stop,
-report why with the failing goal, and send the user back to `../notqed-formalize/SKILL.md`. Do not weaken a
+report why with the failing goal, and send the user back to the `notqed-formalize` skill. Do not weaken a
 hypothesis, add one, or change the conclusion to make the proof go through. That would prove a different theorem under
 the old name.
 
@@ -51,13 +47,13 @@ suggestions the user approves. Do not prove the negation unless asked.
 - the file builds, and no `sorry` remains in the agreed scope;
 - the header is byte-for-byte the one you were given (check with `git diff` on the header lines);
 - you say "valid, not yet audited". A build with no `sorry` and standard axioms shows the proof is valid. It does
-  not show the theorem says what its name and docstring claim: that is what the audit in `<notqed>/SKILL.md` checks.
+  not show the theorem says what its name and docstring claim: that is what the audit in the `notqed` skill checks.
 
-Then run `../notqed-checkpoint/SKILL.md`. No commits and no pushes from this step.
+Then run the `notqed-checkpoint` skill. No commits and no pushes from this step.
 
 ## Provenance
 
 Derived from the `lean-proof` skill of leanprover/skills (Apache-2.0) and the `prove` command and header rules of
 cameronfreer/lean4-skills (MIT). Modified by NotQED: combined and shortened, commit and run-store machinery removed,
 the statement rule made absolute, and the claim that a build with standard axioms is "sound" replaced by "valid, not
-yet audited". See `<notqed>/NOTICE`.
+yet audited". See `NOTICE` in the NotQED repository (https://github.com/agentum-cloud/notqed/blob/main/NOTICE).

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Fails if any theorem in the modules under the given roots rests on an axiom other than propext, Classical.choice and
 # Quot.sound. It sees `theorem` declarations only: an `example` never enters the environment, and a `def` is not
-# checked, so a `sorry` or `native_decide` there needs the grep in SKILL.md.
+# checked, so a `sorry` or `native_decide` there needs the grep in plugin/skills/notqed/SKILL.md.
 # usage (from the Lake project root): <notqed>/scripts/check-axioms <RootModule> [<Root>[,<Root>...]]
 #   RootModule: a module that imports everything to audit (for example MyLib)
 #   Root:       first component of the module names to audit (MyLib for MyLib.Foo.Bar); defaults to RootModule

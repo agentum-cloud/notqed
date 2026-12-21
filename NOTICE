@@ -15,24 +15,24 @@ Each derived file also carries a "Provenance" paragraph at its end naming its so
    Copyright: Copyright (c) 2025 Lean 4 Theorem Proving Skill Contributors
    Read at:   3f913c66251b8712bb58e6ce83a453fa96e3f94f  (main, 2026-11-12)
 
-   skills/notqed-formalize/SKILL.md
+   plugin/skills/notqed-formalize/SKILL.md
      from plugins/lean4/commands/formalize.md and plugins/lean4/skills/lean4/SKILL.md
      Modified by NotQED: rewritten as a NotQED skill. Removed the plugin argument parser, run store, output flags and
      commit options. Added the verbatim-sentence convention, the model-first step, the satisfiability example and the
      negative control. Statement changes are decided by the user.
 
-   skills/notqed-prove/SKILL.md
+   plugin/skills/notqed-prove/SKILL.md
      from plugins/lean4/commands/prove.md and plugins/lean4/skills/lean4/SKILL.md (rules on preserving statements)
      Modified by NotQED: rewritten and shortened. Removed deep mode, commits, checkpoints and the run store. Made the
      header rule absolute. Replaced "if it compiles with no sorries and standard axioms only, the proof is sound" with
      "valid, not yet audited".
 
-   skills/notqed-checkpoint/SKILL.md
+   plugin/skills/notqed-checkpoint/SKILL.md
      from plugins/lean4/commands/checkpoint.md
      Modified by NotQED: made read-only. Removed the git staging and commit steps, the mathlib root-file gate, and the
      in-place `#print axioms` scan. Added NotQED's check-axioms and check-kernel.
 
-   skills/notqed-mathlib-style/SKILL.md
+   plugin/skills/notqed-mathlib-style/SKILL.md
      from plugins/lean4/skills/lean4/references/mathlib-style.md
      Modified by NotQED: condensed and reworded, examples removed, merged with the leanprover/skills material below.
 
@@ -43,17 +43,17 @@ Each derived file also carries a "Provenance" paragraph at its end naming its so
               "Lean FRO, LLC" as author; the license text carries no copyright line of its own.
    Read at:   7d3da0282e7b724b07620e45cf212f2e05e19334  (main, last commit 2026-02-25)
 
-   skills/notqed-prove/SKILL.md
+   plugin/skills/notqed-prove/SKILL.md
      from skills/lean-proof/SKILL.md
      Modified by NotQED: see above. The one-step-at-a-time rule, the error priority, hardest-case-first and the
      generalize-first advice are reworded.
 
-   skills/notqed-lean-setup/SKILL.md
+   plugin/skills/notqed-lean-setup/SKILL.md
      from skills/mathlib-build/SKILL.md (cache and quiet-build advice only)
      Modified by NotQED: reworded and extended with the newcomer steps, which are NotQED's own. skills/lean-setup was
      read and not used: it describes building the Lean compiler repository.
 
-   skills/notqed-mathlib-style/SKILL.md
+   plugin/skills/notqed-mathlib-style/SKILL.md
      from skills/mathlib-review/SKILL.md, skills/mathlib-pr/SKILL.md and skills/mathlib-build/SKILL.md
      Modified by NotQED: condensed and reworded, with the lean4-skills material above.
 
@@ -66,7 +66,7 @@ Each derived file also carries a "Provenance" paragraph at its end naming its so
               derived from Lean 4 (Lean FRO, Apache-2.0). NotQED does not contain that file or anything derived from it.
    Read at:   e753a946a9f92fb1fd27bb2217d36a6a06c75b64  (main, 2026-11-12)
 
-   skills/notqed-sorry-provenance/SKILL.md
+   plugin/skills/notqed-sorry-provenance/SKILL.md
      from skills/lean-generated-proof-audit/SKILL.md and skills/lean-axiom-provenance/SKILL.md
      Modified by NotQED: condensed to the parts that need no installed tool. The three outcomes of a failed proof and
      the reporting advice are kept in new wording; the procedures use Lean's own `#check` and `#print axioms`; the

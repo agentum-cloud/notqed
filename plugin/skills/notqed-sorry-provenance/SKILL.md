@@ -5,9 +5,10 @@ description: Find out whether a Lean 4 proof was really proved, and where an une
 
 # Was it proved, and what does it rest on?
 
-`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
-(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
-as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
+The scripts `check-axioms` and `check-kernel` are not part of this plugin. They live in the NotQED repository
+(https://github.com/agentum-cloud/notqed, folder `scripts/`), and `<notqed>` below is the user's clone of it. If there
+is none, ask the user for its path, or tell them to clone it themselves; never clone or download it on your own.
+Everything else in this skill works without the scripts.
 
 A green `lake build` does not mean a theorem was proved. Lean admits a declaration that failed to elaborate by
 inserting a synthetic `sorry`, and an axiom report cannot tell that from a `sorry` somebody typed.
@@ -71,10 +72,11 @@ unparsable, 270 that never entered the environment and 560 admitted with `sorryA
   the statement already requires it. Report whether the statement or the proof introduced it.
 - A model is not dishonest because its output carries `sorryAx`; Lean admitted the declaration.
 - Do not claim a theorem is constructively provable. This reports what a proof rests on.
-- None of this says the theorem means what its name claims. That is the audit in `<notqed>/SKILL.md`.
+- None of this says the theorem means what its name claims. That is the audit in the `notqed` skill.
 
 ## Provenance
 
 Derived from the `lean-generated-proof-audit` and `lean-axiom-provenance` skills of vince-gonzalez/gonzalgo
 (Apache-2.0). Modified by NotQED: condensed to what needs no installed tool, procedures rewritten with Lean's own
-`#check` and `#print axioms`, and the gonzalgo commands reduced to an optional pointer. See `<notqed>/NOTICE`.
+`#check` and `#print axioms`, and the gonzalgo commands reduced to an optional pointer. See `NOTICE` in the NotQED
+repository (https://github.com/agentum-cloud/notqed/blob/main/NOTICE).

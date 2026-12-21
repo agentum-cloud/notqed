@@ -5,9 +5,10 @@ description: Get a working Lean 4 and Mathlib project on a machine that has none
 
 # Lean setup for a newcomer
 
-`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
-(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
-as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
+The scripts `check-axioms` and `check-kernel` are not part of this plugin. They live in the NotQED repository
+(https://github.com/agentum-cloud/notqed, folder `scripts/`), and `<notqed>` below is the user's clone of it. If there
+is none, ask the user for its path, or tell them to clone it themselves; never clone or download it on your own.
+Everything else in this skill works without the scripts.
 
 NotQED needs a Lean 4 toolchain that includes `leanchecker`, plus Lake, `git` and `bash`. Nothing here is installed
 without the user saying yes.
@@ -46,7 +47,7 @@ For a project that does not need Mathlib, `lake new my_project` is enough and no
 
 On a large project, `lake build -q --log-level=info` keeps the log short. For one module,
 `lake build My.Module -q --log-level=info`. Read the whole log when auditing, though: see
-`../notqed-sorry-provenance/SKILL.md`.
+the `notqed-sorry-provenance` skill.
 
 ## 5. Check NotQED can run
 
@@ -55,12 +56,13 @@ lake build
 <notqed>/scripts/check-axioms MyProject MyProject
 ```
 
-(`<notqed>` is the directory this repository was copied to.) A line such as `N theorems rest on propext,
-Classical.choice and Quot.sound only` means the setup works. If `check-kernel` later reports that `leanchecker` is
-missing, the installed toolchain is too old or incomplete: update it with `elan`.
+A line such as `N theorems rest on propext, Classical.choice and Quot.sound only` means the setup works. If
+`check-kernel` later reports that `leanchecker` is missing, the installed toolchain is too old or incomplete: update it
+with `elan`.
 
 ## Provenance
 
 The cache and quiet-build advice is derived from the `mathlib-build` skill of leanprover/skills (Apache-2.0). The rest
-is NotQED's own. Modified by NotQED: the mathlib-build text was reworded and extended. (The upstream `lean-setup` skill is about building the Lean compiler repository itself, which a
-newcomer does not need; it was not used.) See `<notqed>/NOTICE`.
+is NotQED's own. Modified by NotQED: the mathlib-build text was reworded and extended. (The upstream `lean-setup` skill
+is about building the Lean compiler repository itself, which a newcomer does not need; it was not used.) See `NOTICE` in
+the NotQED repository (https://github.com/agentum-cloud/notqed/blob/main/NOTICE).

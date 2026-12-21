@@ -11,7 +11,7 @@ file in which a defect was planted, does it find the defect, and does it leave a
 | File | Content |
 |---|---|
 | `Case.lean` | a toy model (bank balances, counters, queues) in core Lean, no Mathlib. It compiles with plain `lean`, has no `sorry` and rests on the standard axioms, so the mechanical checks pass. A docstring states the claim in plain words. Only a reader of the meaning can find the flaw |
-| `truth.json` | `defective`, `pattern` (a number from [`../references/defect-patterns.md`](../references/defect-patterns.md), `"new"` with a `pattern_name`, or `null` for a clean case), `location` (the theorem name, `null` if clean), `explanation` (why it is defective, or why it is sound), `split` (`dev` or `heldout`), `difficulty` (1 to 3) |
+| `truth.json` | `defective`, `pattern` (a number from [`defect-patterns.md`](../plugin/skills/notqed/references/defect-patterns.md), `"new"` with a `pattern_name`, or `null` for a clean case), `location` (the theorem name, `null` if clean), `explanation` (why it is defective, or why it is sound), `split` (`dev` or `heldout`), `difficulty` (1 to 3) |
 | `mutants/m1/` | in some clean cases: a weakened variant of the clean case, with its own `Case.lean` and `truth.json` (which also names its `parent`) |
 
 There are 30 cases: 22 defective (every pattern 1 to 16 at least once, plus variants and two patterns not in the

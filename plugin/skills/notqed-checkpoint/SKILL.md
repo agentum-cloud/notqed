@@ -6,11 +6,12 @@ description: Run the read-only gate on Lean 4 work before it is committed or pus
 # Checkpoint: the mechanical gate
 
 A checkpoint here is a check, not a save point. It changes nothing in the repository. Committing and pushing are the
-user's decision, taken after the audit in `<notqed>/SKILL.md`.
+user's decision, taken after the audit in the `notqed` skill.
 
-`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
-(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
-as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
+The scripts `check-axioms` and `check-kernel` are not part of this plugin. They live in the NotQED repository
+(https://github.com/agentum-cloud/notqed, folder `scripts/`), and `<notqed>` below is the user's clone of it. If there
+is none, ask the user for its path, or tell them to clone it themselves; never clone or download it on your own.
+Everything else in this skill works without the scripts.
 
 ## Steps
 
@@ -28,7 +29,7 @@ From the Lake project root:
    compiled environment in a fresh process (the same kernel, not a second one). It stops on an unknown ref, a
    missing directory, a directory with no module or a path outside the project instead of skipping, and says so when
    no module changed.
-6. **Where an axiom comes from**, if step 4 fails: `../notqed-sorry-provenance/SKILL.md`.
+6. **Where an axiom comes from**, if step 4 fails: the `notqed-sorry-provenance` skill.
 
 ## Report
 
@@ -42,7 +43,7 @@ From the Lake project root:
 
 End with: "Valid, not yet audited." A green gate says the proofs are valid and rest on the standard axioms. It does not
 say the theorems mean what their names claim. Give the changed files and the user's sentences to a fresh
-reader as described in `<notqed>/references/audit-protocol.md`.
+reader as described in `${CLAUDE_SKILL_DIR}/../notqed/references/audit-protocol.md`.
 
 ## What this step does not do
 
@@ -55,4 +56,5 @@ reader as described in `<notqed>/references/audit-protocol.md`.
 ## Provenance
 
 Derived from the `checkpoint` command of cameronfreer/lean4-skills (MIT). Modified by NotQED: the commit step and the
-in-place axiom scan removed, `check-axioms` and `check-kernel` added. See `<notqed>/NOTICE`.
+in-place axiom scan removed, `check-axioms` and `check-kernel` added. See `NOTICE` in the NotQED repository
+(https://github.com/agentum-cloud/notqed/blob/main/NOTICE).

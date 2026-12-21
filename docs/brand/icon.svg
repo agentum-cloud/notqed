@@ -6,7 +6,7 @@
     <clipPath id="lens"><circle cx="630" cy="630" r="176"/></clipPath>
   </defs>
   <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
-  <!-- the end-of-proof square: solid from outside. Render: rsvg-convert -w 1024 -h 1024 docs/brand/icon.svg -o .claude-plugin/icon.png -->
+  <!-- the end-of-proof square: solid from outside. Render: rsvg-convert -w 1024 -h 1024 docs/brand/icon.svg -o plugin/.claude-plugin/icon.png -->
   <rect x="212" y="212" width="440" height="440" rx="18" fill="#f8fafc"/>
   <!-- under the lens it is hollow -->
   <circle cx="630" cy="630" r="176" fill="#0f172a"/>

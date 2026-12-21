@@ -13,9 +13,9 @@ read-only report. `ledger/test.sh` checks the report against a small fixture.
 | `project` | free-text label, anonymous (`p1`) |
 | `round` | label of the review round, in the order the rounds happened |
 | `verdict` | the round's verdict: `merge` or `do-not-merge`; the same on every row of a round |
-| `pattern` | `1` to the number of patterns (the report reads the count from the headings of [`references/defect-patterns.md`](../references/defect-patterns.md)), or `"new"` |
+| `pattern` | `1` to the number of patterns (the report reads the count from the headings of [`references/defect-patterns.md`](../plugin/skills/notqed/references/defect-patterns.md)), or `"new"` |
 | `pattern_name` | short name, required when `pattern` is `"new"` |
-| `severity` | `blocks-merge`, `fix-before-use` or `record` (the table in [`references/audit-protocol.md`](../references/audit-protocol.md)) |
+| `severity` | `blocks-merge`, `fix-before-use` or `record` (the table in [`references/audit-protocol.md`](../plugin/skills/notqed/references/audit-protocol.md)) |
 | `claim` | one generic sentence: no file paths, no project names |
 | `outcome` | `fixed`, `accepted-as-limit` or `disputed-by-author-and-reviewer-agreed` |
 | `found_by` | `reviewer`, `author` or `tool` |

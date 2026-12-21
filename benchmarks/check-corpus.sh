@@ -33,8 +33,8 @@ import json, os, re, sys
 from collections import Counter
 root = sys.argv[1]; corpus = os.path.join(root, "corpus"); bad = 0
 # the bound is the number of "## N." headings in the pattern list, so it cannot drift from it
-NPAT = len(re.findall(r"^## \d+\. ", open(os.path.join(root, "..", "references", "defect-patterns.md"), encoding="utf-8").read(), re.M))
-if not NPAT: sys.exit("error: no patterns found in references/defect-patterns.md")
+NPAT = len(re.findall(r"^## \d+\. ", open(os.path.join(root, "..", "plugin", "skills", "notqed", "references", "defect-patterns.md"), encoding="utf-8").read(), re.M))
+if not NPAT: sys.exit("error: no patterns found in plugin/skills/notqed/references/defect-patterns.md")
 KEYS = {"defective", "pattern", "location", "explanation", "split", "difficulty"}
 def err(m):
     global bad; bad += 1; print("error:", m)

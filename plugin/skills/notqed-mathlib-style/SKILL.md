@@ -5,10 +5,6 @@ description: Reference for Mathlib naming and style conventions, and the PR titl
 
 # Mathlib conventions (reference)
 
-`<notqed>` below is NotQED's root: `${CLAUDE_PLUGIN_ROOT}` when installed as a plugin, else the clone
-(`~/.claude/skills/notqed` in the README's install). Read paths from there, not
-as `../../` from this folder: when this folder is a symlink, `../../` leads elsewhere.
-
 Official sources, which win over this page:
 https://leanprover-community.github.io/contribute/style.html ,
 https://leanprover-community.github.io/contribute/naming.html ,
@@ -58,6 +54,7 @@ asking; the sentence above it and the audit refer to it.
 
 ## Provenance
 
-Derived from `references/mathlib-style.md` of cameronfreer/lean4-skills (MIT) and the `mathlib-review`, `mathlib-pr`
-and `mathlib-build` skills of leanprover/skills (Apache-2.0). Modified by NotQED: condensed, reorganised and reworded;
-examples and plugin-specific text removed. See `<notqed>/NOTICE`.
+Derived from `references/mathlib-style.md` of cameronfreer/lean4-skills (MIT) and the `mathlib-review`, `mathlib-pr` and
+`mathlib-build` skills of leanprover/skills (Apache-2.0). Modified by NotQED: condensed, reorganised and reworded;
+examples and plugin-specific text removed. See `NOTICE` in the NotQED repository
+(https://github.com/agentum-cloud/notqed/blob/main/NOTICE).

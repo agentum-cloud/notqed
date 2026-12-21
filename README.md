@@ -78,37 +78,44 @@ Both versions were compiled with Lean 4.35.0 and core only, as two modules `Exam
 
 ## Quickstart: Claude Code
 
-As a plugin (NotQED and its six helper skills), in a Claude Code session:
+As a plugin (NotQED and its six helper skills, all text), in a Claude Code session:
 
 ```text
 /plugin marketplace add agentum-cloud/notqed
 /plugin install notqed@notqed
 ```
 
-To pin a release, add the marketplace as `agentum-cloud/notqed#v0.1.0`. Or, without the plugin system, clone it as a skill:
+To pin a release, add the marketplace as `agentum-cloud/notqed#v0.1.0`. The plugin is the [`plugin/`](plugin/) folder
+and holds text only. The two scripts, `check-axioms` and `check-kernel`, are not in it: the skills use them from a
+clone of this repository, ask you for its path, and never fetch it themselves. The review and its five questions work
+without them.
+
+Or, without the plugin system, clone the repository anywhere and link its skills into `~/.claude/skills/`. The clone
+also gives you the scripts:
 
 ```sh
-git clone https://github.com/agentum-cloud/notqed ~/.claude/skills/notqed
-# optional: the six helper skills (formalize, prove, checkpoint, ...), linked next to it
-for s in ~/.claude/skills/notqed/skills/*/; do ln -sfn "${s%/}" ~/.claude/skills/"$(basename "$s")"; done
+git clone https://github.com/agentum-cloud/notqed ~/notqed
 ```
 
-For one project only, clone into that project's `.claude/skills/notqed` and link the helpers into its
-`.claude/skills/` instead. The assistant loads a skill when it judges that the skill's description matches the task;
-NotQED's says "when a Lean theorem, model or law was just written", so it usually loads by itself. To run it on demand,
-type:
+```sh
+for s in ~/notqed/plugin/skills/*/; do ln -sfn "${s%/}" ~/.claude/skills/"$(basename "$s")"; done
+```
+
+For one project only, link them into that project's `.claude/skills/` instead. The assistant loads a skill when it
+judges that the skill's description matches the task; NotQED's says "when a Lean theorem, model or law was just
+written", so it usually loads by itself. To run it on demand, type:
 
 ```text
 Audit the Lean proofs changed since origin/main with the notqed skill. Give the review to a subagent that did not write them.
 ```
 
-You get the results of the scripts, then a verdict (MERGE or DO NOT MERGE) and the findings ranked by severity, each
-with a counterexample or a fix.
+You get the results of the mechanical checks (the scripts only if you have a clone), then a verdict (MERGE or DO NOT
+MERGE) and the findings ranked by severity, each with a counterexample or a fix.
 
 Codex and other assistants that read an `AGENTS.md`: put the repository anywhere in your project and add
 
 ```markdown
-When a Lean proof is written or changed, follow notqed/SKILL.md before calling it done.
+When a Lean proof is written or changed, follow notqed/plugin/skills/notqed/SKILL.md before calling it done.
 ```
 
 ## Quickstart: no AI
@@ -154,16 +161,18 @@ check-kernel: not a directory: Exmaple
 
 Then give the changed files to a reviewer who did not write them (a colleague, or a second AI session that gets only
 the files and the claim), with the five questions below and the brief in
-[`references/audit-protocol.md`](references/audit-protocol.md).
+[`audit-protocol.md`](plugin/skills/notqed/references/audit-protocol.md).
 
 ## The five questions
 
-Short forms; the full text is in [`SKILL.md`, section 2](SKILL.md#2-review-the-part-that-finds-defects). The reviewer
-answers each, for every theorem, with `file:line`.
+Short forms; the full text is in section 2 of
+[`SKILL.md`](plugin/skills/notqed/SKILL.md#2-review-the-part-that-finds-defects). The reviewer answers each, for every
+theorem, with `file:line`.
 
 1. **Vacuity.** Show a concrete state or value that satisfies every hypothesis.
 2. **Tautology.** Is the conclusion true by the definition of the thing it is about?
-3. **Negative control.** Is there a deliberately weakened variant that must fail, and does it fail for the stated reason?
+3. **Negative control.** Is there a deliberately weakened variant that must fail, and does it fail for the stated
+   reason?
 4. **Claim against statement.** Does the statement deliver everything the name and the docstring claim?
 5. **What the world must guarantee.** Which hypotheses hold only if the surrounding system makes them hold?
 
@@ -176,8 +185,8 @@ The answer is a verdict, MERGE or DO NOT MERGE, and findings ranked, each with a
   <img src="docs/diagrams/green-is-not-meaningful-light.svg" alt="Nested sets, not to scale. Inside the files whose lake build is green are those whose theorems rest only on propext, Classical.choice and Quot.sound; check-axioms tells them apart, and a grep of the source finds sorry and native_decide outside theorems, since sorry, an axiom and native_decide still build green. Inside those are the valid ones, which the kernel replays in a fresh process; check-kernel catches an environment changed by meta code. Inside those, smaller still, are the theorems that say what their names claim. Between valid and meaningful lie the defect shapes: no state satisfies the hypotheses, the definition already contains the conclusion, the model has no actor, output or clock, every safety theorem holds at fuel zero, the negative control also holds for the correct case, and a proof over the rationals of code that uses integer division. Only a reader who attacks the statement can tell which side a theorem is on.">
 </picture>
 
-Shapes seen so far, in one project (all of them in [`references/defect-patterns.md`](references/defect-patterns.md),
-each with its fix):
+Shapes seen so far, in one project (all of them in
+[`defect-patterns.md`](plugin/skills/notqed/references/defect-patterns.md), each with its fix):
 
 | Shape | What it looks like |
 |---|---|
@@ -200,12 +209,12 @@ totals: 45 findings in 9 rounds; blocks-merge=13, fix-before-use=23, record=9; f
 ```
 
 That is 45 confirmed findings in 9 review rounds of one project; 13 blocked a merge. Each finding names a pattern from
-[`references/defect-patterns.md`](references/defect-patterns.md) or a new one, and none of those is an invalid proof.
-The report's `by pattern` line shows 10 findings under patterns 8, 9, 12, 14 and 15, which are about the assumptions,
-reports, checkers, tests and design rules around the proofs rather than a theorem's statement. The reviewers were AI
-agents. No row was logged live: 33 were reconstructed afterwards from review messages, 12 were logged from them the
-same day. A round with no finding leaves no row, so the counts have no denominator and do not say what the reviews
-missed.
+[`defect-patterns.md`](plugin/skills/notqed/references/defect-patterns.md) or a new one, and none of those is an invalid
+proof. The report's `by pattern` line shows 10 findings under patterns 8, 9, 12, 14 and 15, which are about the
+assumptions, reports, checkers, tests and design rules around the proofs rather than a theorem's statement. The
+reviewers were AI agents. No row was logged live: 33 were reconstructed afterwards from review messages, 12 were logged
+from them the same day. A round with no finding leaves no row, so the counts have no denominator and do not say what the
+reviews missed.
 
 [`benchmarks/`](benchmarks/README.md) holds 30 seeded-defect Lean cases and 5 mutants with ground truth;
 `benchmarks/check-corpus.sh` compiles all 35. No benchmark has been run. The held-out cases are in this public
@@ -220,23 +229,22 @@ repository, so they are held out from tuning only.
 
 | Path | What it is |
 |---|---|
-| [`SKILL.md`](SKILL.md) | the entry point an assistant reads: when to run, the checks, the review, the limits |
-| [`.claude-plugin/`](.claude-plugin/) | the Claude Code plugin and its marketplace (`/plugin install notqed@notqed`) |
+| [`plugin/`](plugin/) | the Claude Code plugin, text only: seven skills (the diagram above) and their references |
+| [`plugin/skills/notqed/SKILL.md`](plugin/skills/notqed/SKILL.md) | the entry point an assistant reads: when to run, the checks, the review, the limits |
+| [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) | the marketplace that lists the plugin (`/plugin install notqed@notqed`) |
 | [`scripts/check-axioms`](scripts/check-axioms) | fails if a theorem under the root rests on an axiom other than the three |
 | [`scripts/check-kernel`](scripts/check-kernel) | replays changed modules with `leanchecker`; fails when it would check nothing. Tested by `scripts/test-check-kernel.sh` |
-| [`references/audit-protocol.md`](references/audit-protocol.md) | how to brief a reviewer, what a finding looks like, how to settle a disagreement |
-| [`references/defect-patterns.md`](references/defect-patterns.md) | the defect shapes, with the fix for each |
+| [`plugin/skills/notqed/references/`](plugin/skills/notqed/references/) | `audit-protocol.md`: how to brief a reviewer, what a finding looks like, how to settle a disagreement; `defect-patterns.md`: the defect shapes, with the fix for each |
 | [`ledger/`](ledger/README.md), [`scripts/notqed-ledger`](scripts/notqed-ledger) | the findings log and a read-only report over it; `ledger/test.sh` checks it |
 | [`benchmarks/`](benchmarks/README.md) | seeded-defect cases with ground truth, for a benchmark not yet run |
-| [`skills/`](skills/) | six text skills that take a rule from a sentence to an audited proof (the diagram above) |
 | [`docs/diagrams/`](docs/diagrams/) | the Graphviz sources of these diagrams; `render.sh` redraws them |
 | [`NOTICE`](NOTICE), [`licenses/`](licenses/), [`docs/SCRIPT-REVIEW.md`](docs/SCRIPT-REVIEW.md) | what was taken from upstream, under which license, and what was left out after a security review |
 
 ## Built on
 
-The skills in [`skills/`](skills/) are NotQED's own text, rewritten from three open-source projects. No upstream file is
-copied and no upstream script is shipped; the only scripts here are `check-axioms` and `check-kernel`. What came from
-where, and how each file was changed, is in [`NOTICE`](NOTICE).
+The skills in [`plugin/skills/`](plugin/skills/) are NotQED's own text, rewritten from three open-source projects. No
+upstream file is copied and no upstream script is shipped; the only scripts here are `check-axioms` and `check-kernel`.
+What came from where, and how each file was changed, is in [`NOTICE`](NOTICE).
 
 | Upstream | License | What NotQED took from it |
 |---|---|---|
@@ -244,9 +252,10 @@ where, and how each file was changed, is in [`NOTICE`](NOTICE).
 | [leanprover/skills](https://github.com/leanprover/skills) | Apache-2.0 | the proving method of `lean-proof`, and the Mathlib review, PR and build conventions |
 | [vince-gonzalez/gonzalgo](https://github.com/vince-gonzalez/gonzalgo) | Apache-2.0 | the three outcomes of a failed proof, and how to read what a proof rests on |
 
-Where NotQED differs: lean4-skills' [`SKILL.md`](https://github.com/cameronfreer/lean4-skills/blob/main/plugins/lean4/skills/lean4/SKILL.md)
-says "if it compiles with no sorries and standard axioms only, the proof is sound". NotQED calls such a proof valid,
-and leaves its meaning to the review. Upstream checkpoints commit; NotQED's does not.
+Where NotQED differs: lean4-skills'
+[`SKILL.md`](https://github.com/cameronfreer/lean4-skills/blob/main/plugins/lean4/skills/lean4/SKILL.md) says "if it
+compiles with no sorries and standard axioms only, the proof is sound". NotQED calls such a proof valid, and leaves its
+meaning to the review. Upstream checkpoints commit; NotQED's does not.
 
 Optional, external, not used by NotQED:
 
@@ -273,7 +282,8 @@ The most useful contributions show NotQED wrong or incomplete:
 
 - **A counterexample**: a theorem that passes the scripts and a review with the five questions, yet says less than its
   name. Open an issue with the Lean.
-- **A new defect shape**, in generic words, with its fix, for [`references/defect-patterns.md`](references/defect-patterns.md).
+- **A new defect shape**, in generic words, with its fix, for
+  [`defect-patterns.md`](plugin/skills/notqed/references/defect-patterns.md).
 - **A corpus case** for [`benchmarks/corpus/`](benchmarks/corpus/), with its `truth.json`; `benchmarks/check-corpus.sh`
   must pass.
 

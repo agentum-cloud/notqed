@@ -9,11 +9,11 @@ State, in this order:
 
 1. **Where.** Repository, branch, the exact commits to review, and that the reviewer must not edit, commit, push or
    switch branches. If other work is still committing to the branch, say "read by commit, do not build here".
-2. **What the laws must say.** One line per story or law: the property in plain words, taken from the plan, not from
-   the proofs. The reviewer compares the plan to the statements.
+2. **What the laws must say.** One line per story or law: the property in plain words, taken from the plan, not from the
+   proofs. The reviewer compares the plan to the statements.
 3. **The deviations the author made**, as the author reports them. These are where the reviewer looks hardest.
-4. **The questions**: the five in `SKILL.md`, plus any specific to the area (for example "does the actor appear in the
-   model?").
+4. **The questions**: the five in section 2 of the `notqed` skill (`../SKILL.md`), plus any specific to the area (for
+   example "does the actor appear in the model?").
 5. **The format**: verdict first, then findings ranked, each with `file:line`, a counterexample or a fix. A word limit.
    Ask for the verdict and the top three findings first, because long replies get cut.
 

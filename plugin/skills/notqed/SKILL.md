@@ -6,34 +6,38 @@ description: Audit Lean 4 proofs written or changed by an AI before trusting the
 # Lean proof audit
 
 A Lean proof that builds, with no `sorry` and only the three classical axioms, is valid. It is not necessarily
-meaningful. The defects that reviews of AI-written proofs have found so far were of the second kind (see `ledger/`):
-the theorem is true and proved, and says less than its name and docstring claim. A build does not catch this. A kernel
-replay does not catch it. Only a reader who attacks the statement does.
+meaningful. The defects that reviews of AI-written proofs have found so far were of the second kind (see `ledger/` in
+https://github.com/agentum-cloud/notqed): the theorem is true and proved, and says less than its name and docstring
+claim. A build does not catch this. A kernel replay does not catch it. Only a reader who attacks the statement does.
 
 Run the mechanical checks first, because they are cheap. Then do the review, because that is where the defects are.
 
 ## Skills and hand-off order
 
-The skills in `skills/` take a rule from a sentence to an audited proof. Each is text only; the only scripts NotQED
-ships are `scripts/check-axioms` and `scripts/check-kernel`. They are meant to run in this order, and the audit is never
-run by the author of the proofs.
+The skills of this plugin take a rule from a sentence to an audited proof. All of them are text only. They are meant to
+run in this order, and the audit is never run by the author of the proofs.
 
 | Step | Skill | Who | Output |
 |---|---|---|---|
-| 0 | `skills/notqed-lean-setup` | assistant, with the user's yes | a working Lean and Mathlib project |
-| 1 | `skills/notqed-formalize` | writer | model and theorem statements, the user's sentence verbatim above each |
-| 2 | `skills/notqed-prove` | writer | proofs; the headers are not touched |
-| 3 | `skills/notqed-checkpoint` | writer | the mechanical gate (section 1 below), no commit |
+| 0 | `notqed-lean-setup` | assistant, with the user's yes | a working Lean and Mathlib project |
+| 1 | `notqed-formalize` | writer | model and theorem statements, the user's sentence verbatim above each |
+| 2 | `notqed-prove` | writer | proofs; the headers are not touched |
+| 3 | `notqed-checkpoint` | writer | the mechanical gate (section 1 below), no commit |
 | 4 | this file, sections 2 and 3 | a fresh reader | verdict and plain-words report |
 | 5 | fixes | writer | a too-weak statement goes back to step 1, never edited in step 2 |
 
-Helpers: `skills/notqed-sorry-provenance` (was it proved, where does an axiom come from) and
-`skills/notqed-mathlib-style` (conventions, reference only). A build with no `sorry` and the standard axioms shows a
+Helpers: `notqed-sorry-provenance` (was it proved, where does an axiom come from) and
+`notqed-mathlib-style` (conventions, reference only). A build with no `sorry` and the standard axioms shows a
 proof is valid. It does not show the theorem is meaningful.
 
 ## 1. Mechanical checks (seconds)
 
-From the Lake project root, with `<notqed>` the directory this file is in:
+The scripts `check-axioms` and `check-kernel` are not part of this plugin. They live in the NotQED repository
+(https://github.com/agentum-cloud/notqed, folder `scripts/`), and `<notqed>` below is the user's clone of it. If there
+is none, ask the user for its path, or tell them to clone it themselves; never clone or download it on your own.
+Everything else in this skill works without them: the build, the grep and, above all, the review in section 2.
+
+From the Lake project root:
 
 ```sh
 lake build                                             # every proof compiles
@@ -42,26 +46,28 @@ grep -rnE '\bsorry\b|\badmit\b|native_decide' <SourceDir>   # nothing in proofs
 <notqed>/scripts/check-kernel origin/main <SourceDir>  # changed modules replayed by leanchecker in a fresh process
 ```
 
-- `check-axioms` walks the axioms reachable from all theorems in the modules under the root in one shared
-  traversal. It fails on an `axiom`, a `sorryAx` and the `Lean.ofReduceBool` that `native_decide` leaves behind, and
-  names each offender. It sees `theorem` declarations only: a `sorry` or `native_decide` in an `example` or a `def` is
-  for the grep.
+- `check-axioms` walks the axioms reachable from all theorems in the modules under the root in one shared traversal. It
+  fails on an `axiom`, a `sorryAx` and the `Lean.ofReduceBool` that `native_decide` leaves behind, and names each
+  offender. It sees `theorem` declarations only: a `sorry` or `native_decide` in an `example` or a `def` is for the
+  grep.
 - `check-kernel` runs `leanchecker`, which ships with the toolchain, so it needs nothing installed. It replays the
   compiled environment in a fresh process: the same kernel code run again outside the elaborator, not a second
   implementation. Replaying a whole library with Mathlib takes minutes, so replay only the modules that changed and run
   `<notqed>/scripts/check-kernel all <dir>` nightly.
 - These two checks guard against tampering and stray axioms. They say nothing about meaning.
-- They must not fail open: an unknown ref, a failing listing, an odd path, a directory that does not exist or an `all`
-  run that finds no module stops them with a non-zero exit. They print how many theorems or modules they checked, and
-  a diff that changes no module says so in words. A green result that checked nothing is a defect (pattern 13).
+- They must not fail open: an unknown ref, a failing listing, an odd path, a directory that does not exist, holds no
+  module or lies outside the project stops them with a non-zero exit. They print how many theorems or modules they
+  checked, and a diff that changes no module says so in words. A green result that checked nothing is a defect (pattern
+  13).
 
 If a check fails on an axiom and you need to know where it comes from, or whether a green build admitted a failed proof,
-read `skills/notqed-sorry-provenance/SKILL.md`.
+use the `notqed-sorry-provenance` skill.
 
 ## 2. Review (the part that finds defects)
 
 Give the review to a reader who did not write the proofs, with the files and the claim, never with your conclusion.
-Read `references/audit-protocol.md` for the questions and `references/defect-patterns.md` for the shapes that recur.
+Read `${CLAUDE_SKILL_DIR}/references/audit-protocol.md` for the questions and
+`${CLAUDE_SKILL_DIR}/references/defect-patterns.md` for the shapes that recur.
 Do not run builds in a checkout another agent is committing to: read by commit with `git show <sha>:<path>`.
 
 For every theorem the reviewer answers, with `file:line`:

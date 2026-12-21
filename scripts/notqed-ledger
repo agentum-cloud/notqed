@@ -10,9 +10,9 @@ OUT = ("fixed", "accepted-as-limit", "disputed-by-author-and-reviewer-agreed")
 FOUND = ("reviewer", "author", "tool")
 VERD = ("merge", "do-not-merge")
 STR = ("id", "date", "project", "round", "claim", "source")
-# pattern numbers are the "## N." headings of references/defect-patterns.md, so the bound cannot drift from the list
-NPAT = len(re.findall(r"^## \d+\. ", (Path(__file__).resolve().parent.parent / "references/defect-patterns.md").read_text(encoding="utf-8"), re.M))
-if not NPAT: sys.exit("error: no patterns found in references/defect-patterns.md")
+# pattern numbers are the "## N." headings of plugin/skills/notqed/references/defect-patterns.md, so the bound cannot drift from the list
+NPAT = len(re.findall(r"^## \d+\. ", (Path(__file__).resolve().parent.parent / "plugin/skills/notqed/references/defect-patterns.md").read_text(encoding="utf-8"), re.M))
+if not NPAT: sys.exit("error: no patterns found in plugin/skills/notqed/references/defect-patterns.md")
 path = sys.argv[1] if len(sys.argv) > 1 else "ledger/findings.jsonl"
 
 def bad(n, msg):

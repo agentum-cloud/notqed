@@ -1,8 +1,8 @@
 # Defect patterns of AI-written Lean models
 
 These recurred in reviews, by AI agents, of the proofs of one project (contract and accounting models); the findings
-that were logged are in `ledger/`. None of them was a wrong proof. Each was a true theorem that said less than it
-seemed to.
+that were logged are in `ledger/` of https://github.com/agentum-cloud/notqed. None of them was a wrong proof. Each was a
+true theorem that said less than it seemed to.
 
 ## 1. The model lacks the thing the theorem is about
 

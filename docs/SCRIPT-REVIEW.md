@@ -15,23 +15,24 @@ Not cloned, link only: lean-lsp-mcp (MIT, an MCP server), leanscreen (FSL-1.1, n
 ## Verdict
 
 Nothing hostile or obfuscated was found. No telemetry, no auto-update, no credential reads, no persistence in shell
-startup files, no `curl | sh`, no hidden Unicode, no instructions aimed at the assistant. Several scripts do things
-NotQED does not want (below), so none of them is shipped.
+startup files, no download piped into a shell, no hidden Unicode, no instructions aimed at the assistant. Several
+scripts do things NotQED does not want (below), so none of them is shipped.
 
 ## What was read, and how
 
-- Read line by line by five independent reviewers (sub-agents, read-only, each on its own file group): every file in `plugins/lean4/hooks`, `bin`, `lib/scripts`,
-  `lib/command_args` and `lib/disprove_methods.py` of lean4-skills (about 19,000 lines), and `scripts/check-validation`
-  of leanprover/skills. All manifests (`*.json`, `*.yaml`, `*.toml`) of both.
+- Read line by line by five independent reviewers (sub-agents, read-only, each on its own file group): every file in
+  `plugins/lean4/hooks`, `bin`, `lib/scripts`, `lib/command_args` and `lib/disprove_methods.py` of lean4-skills (about
+  19,000 lines), and `scripts/check-validation` of leanprover/skills. All manifests (`*.json`, `*.yaml`, `*.toml`) of
+  both.
 - Prompt-injection sweep over every Markdown file of the reviewed set (83 files) and all of gonzalgo's skills and
-  commands: ignore/override instructions, hidden-from-user text, exfiltration, `curl|sh`, silent installs, disabled
-  permissions. No hits. HTML comments found are benign markers.
+  commands: ignore/override instructions, hidden-from-user text, exfiltration, a download piped into a shell, silent
+  installs, disabled permissions. No hits. HTML comments found are benign markers.
 - Hidden Unicode (zero-width, bidirectional controls, tag characters, BOM) over all 409 text files of the three clones:
   none.
-- Pattern scan only (network, `eval`/`exec`, `base64`, `pickle`, `shell=True`, `git push`, `pip install`, `uvx`),
-  not read line by line, and not carried into NotQED: lean4-skills `tests/`, `tools/`, `.github/`, `plugins/lean4-contribute`;
-  gonzalgo `src/`, `tools/`, `analysis/`, `tests/`, the Lean sources and `.github/`. Hits are listed under "Other
-  findings".
+- Pattern scan only (network calls, dynamic evaluation, `base64`, `pickle`, `shell=True`, `git push`, package installs),
+  not read line by line, and not carried into NotQED: lean4-skills `tests/`, `tools/`, `.github/`,
+  `plugins/lean4-contribute`; gonzalgo `src/`, `tools/`, `analysis/`, `tests/`, the Lean sources and `.github/`. Hits
+  are listed under "Other findings".
 
 ## Per-script findings (read in full)
 
@@ -55,7 +56,7 @@ NotQED does not want (below), so none of them is shipped.
 | `lib/scripts/disprove_artifact_txn.py` | appends, drops or rolls back marked blocks | in place: rewrites the whole `.lean` file non-atomically |
 | `lib/scripts/disprove_emit_artifact.py` | appends a theorem block | in place: append only |
 | `lib/scripts/solver_cascade.py` | tries tactics | writes and deletes a sibling temp file; runs `lake env lean` up to 10 times |
-| `lib/scripts/smart_search.sh` | searches Mathlib | network: `curl` to `leansearch.net` and `loogle.lean-lang.org` with the query text, only for `--source` leansearch, loogle or all |
+| `lib/scripts/smart_search.sh` | searches Mathlib | network: HTTP requests to `leansearch.net` and `loogle.lean-lang.org` with the query text, only for `--source` leansearch, loogle or all |
 | `lib/scripts/unused_declarations.sh`, `find_usages.sh`, `find_instances.sh`, `search_mathlib.sh`, `preflight_env.sh` | local search and checks | temp files under `$TMPDIR`, removed by a trap; `unused_declarations.sh` runs `lean_code_view.py` |
 | `lib/scripts/sorry_analyzer.py` | lists `sorry`s | read-only; `--interactive` launches `$EDITOR` |
 | `lib/scripts/find_golfable.py`, `review_validate.py`, `run_contract_validate.py`, `analyze_let_usage.py`, `find_exact_candidates.py`, `file_baseline.py`, `lean_code_view.py`, `project_context.py`, `checkpoint_mathlib_roots.py`, `disprove_method_probe.py`, `disprove_target_profile.py`, `disprove_target_resolve.py`, `parse_lean_errors.py`, `parse_command_args.py`, `test_apply_exact_chains.py` | analyzers, validators, parsers | read-only (`project_context.py` and `checkpoint_mathlib_roots.py` run read-only git queries; `lean_code_view.py` writes only to a given mirror directory) |
@@ -63,7 +64,7 @@ NotQED does not want (below), so none of them is shipped.
 
 | Script (leanprover/skills) | What it does | Findings |
 |---|---|---|
-| `scripts/check-validation` | prints a skill-test status table | network: `git clone https://github.com/leanprover/skills-testing.git` into the repository root if missing; uses `jq`; the `git add/commit/push` at line 194 is printed text only |
+| `scripts/check-validation` | prints a skill-test status table | network: clones the leanprover `skills-testing` repository into the repository root if missing; uses `jq`; the `git add/commit/push` at line 194 is printed text only |
 
 Not scripts, read in full: all `plugin.json`, `marketplace.json`, `openai.yaml`, `example.yaml` and `CLAUDE.md` files.
 They are metadata. Two notes: the lean4-skills marketplace lists a `lean4-contribute` plugin (it can file GitHub
@@ -72,14 +73,14 @@ issues); the `.agents` marketplace asks for authentication on install.
 ## Other findings (not carried)
 
 - gonzalgo `analysis/mathlib/state_of_gonzalgo.py`: `urllib.request.urlopen` (network); `analysis/mathlib/sites2.py`:
-  `exec(open(...).read().split(...))` of a sibling file. Research scripts.
-- gonzalgo `.github/workflows` and `action.yml`: `curl` of the elan installer, `git clone`, `pip install`, and one
-  workflow that does `git push`. CI only.
-- gonzalgo and lean4-skills `.github/workflows`: `pip install` of pinned and unpinned packages. CI only.
-- Documentation text, not scripts: gonzalgo's skills tell the assistant to `pip install gonzalgo` (unpinned) and to run
-  `lake env lean` on extractor files that package writes into the project; lean4-skills `diagnose.md` names
-  `uvx lean-lsp-mcp`. NotQED's skills do not repeat these as instructions. The `gonzalgo` tool is mentioned once, as
-  optional, with a pointer to pin a version and read it first.
+  executes source text read from a sibling file. Research scripts.
+- gonzalgo `.github/workflows` and `action.yml`: a download of the elan installer, a repository clone, package installs,
+  and one workflow that does `git push`. CI only.
+- gonzalgo and lean4-skills `.github/workflows`: installs of pinned and unpinned Python packages. CI only.
+- Documentation text, not scripts: gonzalgo's skills tell the assistant to install the gonzalgo package (unpinned) and
+  to run `lake env lean` on extractor files that package writes into the project; lean4-skills `diagnose.md` names a
+  command that fetches lean-lsp-mcp and starts it in one step. NotQED's skills do not repeat these as instructions. The
+  `gonzalgo` tool is mentioned once, as optional, with a pointer to pin a version and read it first.
 - Upstream statement that contradicts NotQED: lean4-skills' `SKILL.md` says "if it compiles with no sorries and standard
   axioms only, the proof is sound", and "Quality Gate" repeats it. NotQED's skills say "valid, not yet audited".
 - leanprover's `lean-setup` skill is about building the Lean compiler repository, not about installing Lean for a
@@ -102,4 +103,4 @@ None of the upstream scripts is shipped. Reasons:
 | `sorry_analyzer.py`, `find_golfable.py`, `review_validate.py` | read-only and reviewed, but not needed: `check-axioms` finds `sorryAx` and `grep` lists `sorry`s. Add later only with a reason |
 | gonzalgo Python package and Lean extractors | over the size budget; run Lean code in the user's project; optional upstream tool instead |
 
-What NotQED took is text: rules and procedures, rewritten (see `NOTICE`).
+What NotQED took is text: rules and procedures, rewritten (see [`NOTICE`](../NOTICE)).
